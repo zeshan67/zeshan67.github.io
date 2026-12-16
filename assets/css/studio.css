@@ -1035,10 +1035,10 @@ h1[tabindex]:focus {
   align-items: center;
   justify-content: center;
   gap: 1vw;
-  min-height: 90px;
+  min-height: 108px;
   padding: 1.3vw 0;
   letter-spacing: -0.033em;
-  font-size: clamp(16px, 1.45vw, 30px);
+  font-size: clamp(19.2px, 1.74vw, 36px);
   font-weight: 490;
   color: #545451;
   position: relative;
@@ -1058,48 +1058,6 @@ h1[tabindex]:focus {
   inset: -1px 0 auto;
   background: var(--ink);
 }
-.studies svg {
-  width: clamp(43px, 4vw, 78px);
-  height: auto;
-  overflow: visible;
-  flex: none;
-}
-.studies svg > g {
-  transform-origin: center;
-  transition: transform 0.5s ease;
-}
-.studies button:is(:hover, :focus-visible) svg > g {
-  transform: rotate(26deg);
-}
-.studies .core {
-  fill: var(--paper);
-  stroke: currentColor;
-  stroke-width: 1.15;
-}
-.studies [aria-pressed="true"] .core {
-  fill: url(#gold);
-  stroke: none;
-}
-.studies .moon {
-  fill: currentColor;
-}
-.studies [aria-pressed="true"] .moon {
-  fill: url(#silver);
-}
-@media (max-width: 760px) {
-  .studies button {
-    flex-direction: column;
-    font-size: clamp(13px, 3.6vw, 18px);
-    gap: 5px;
-    padding: 12px 3px;
-    justify-content: flex-start;
-    text-wrap: balance;
-    line-height: 1.12;
-  }
-  .studies svg {
-    width: 42px;
-  }
-}
 .orbit .lit text,
 .orbit .lit rect {
   transform: scale(1.17);
@@ -1115,7 +1073,98 @@ h1[tabindex]:focus {
     min-height: 76px;
     padding: 9px 3px;
   }
-  .studies svg {
-    width: 37px;
+}
+
+h1 span {
+  margin-left: 0.087em;
+}
+.signoff .logo-yellow {
+  fill: #000;
+}
+.signoff .s-yellow {
+  stroke: #000;
+}
+.signoff .eye-v .logo-ink {
+  fill: var(--paper);
+}
+.studies button {
+  padding-inline: 4px;
+  text-wrap: balance;
+  line-height: 1.15;
+}
+#questions,
+#questions details {
+  scroll-margin-top: 6vh;
+}
+#play[hidden] + #questions {
+  margin-top: 0;
+}
+#questions details[open] > p {
+  font:
+    italic clamp(23px, 2vw, 40px)/1.22 Georgia,
+    serif;
+  letter-spacing: -0.035em;
+}
+#questions summary:focus:not(:focus-visible) {
+  outline: none;
+}
+.answer svg {
+  width: 100%;
+  max-height: 220px;
+  min-width: 0;
+}
+.answer .decision {
+  font-size: 0.86em;
+  text-align: center;
+  margin: 0;
+  color: #ddd;
+}
+#again {
+  padding: 12px 22px;
+  border-radius: 40px;
+  font-size: 18px;
+  font-weight: 550;
+}
+.plates button strong {
+  margin-right: 0;
+  width: auto;
+  height: auto;
+  border: 0;
+  font-weight: 500;
+}
+.plates button span {
+  gap: 0.55em;
+  justify-content: flex-start;
+}
+.plates button:is(:hover, :focus-visible) strong {
+  color: inherit;
+  background: none;
+}
+.moves button {
+  font-size: clamp(18px, 1.38vw, 28.8px);
+  min-height: 55px;
+  padding: 14px 21px;
+}
+@media (max-width: 760px) {
+  .studies button {
+    min-height: 91px;
+    font-size: clamp(15.6px, 4.32vw, 21.6px);
+  }
+  .moves button {
+    font-size: 16.8px;
+    padding: 12px 14px;
+  }
+  #questions .answer svg {
+    max-height: 160px;
+  }
+  #questions {
+    gap: 16px;
+  }
+  #questions #count {
+    display: inline-block;
+    margin-right: 15px;
+  }
+  #again {
+    font-size: 16px;
   }
 }

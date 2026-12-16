@@ -46,7 +46,7 @@ buttons.forEach(
 const questions = [
   document.querySelector("#thinking").textContent,
   "Would you take the same advice from a classmate, an instructor and an AI tool?",
-  "What helps students judge the quality of the design options they generate with AI?",
+  "What helps learners in a studio evaluate the quality of the design options they generate with AI?",
 ];
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -252,47 +252,154 @@ const person = `<g class="walker" fill="var(--ink)" stroke="white" stroke-lineca
 <path d="M-6 -83L3 -83 8 -78 Q11 -74 9 -66 L8 -60 10 -48 Q1 -44 -12 -46 L-11 -53 -12 -74 Q-12 -79 -6 -83Z"/>
 <path d="M-5 -77 Q-12 -78 -13 -68 L-15 -58 -21 -48 -22 -44 -20 -41 -18 -42 -17 -46 -9 -55 -3 -69"/>
 <path stroke-width=".8" fill="none" d="M-6 -82L0 -77 5 -81M-10 -52L1 -50M8 -8L15 -9M-20 -11L-15 -8M-2 -30L3 -27M-20 -49L-16 -46M-2 -74L-1 -68"/></g>`;
-// Shared axonometric cut-paper vocabulary, dark creases between white facets.
+// A shared axonometric plan. Move the two screens out to open the court.
+// Coordinates are in model space so the walls, window reveals and furniture
+// share the same axes and stay aligned at every viewport size.
 function gallery(side) {
-  const folded = side === 0;
-  const faces = folded
-    ? [
-        "M58 245L106 114L191 65L160 137Z",
-        "M58 245L160 137L143 245Z",
-        "M106 114L205 45L191 65Z",
-        "M205 45L308 95L160 137L191 65Z",
-        "M205 45L314 65L308 95Z",
-        "M308 95L314 65L423 42L391 71Z",
-        "M308 95L391 71L431 141Z",
-        "M160 137L308 95L269 150Z",
-        "M308 95L431 141L269 150Z",
-        "M391 71L423 42L485 110L431 141Z",
-        "M431 141L485 110L527 222L473 245Z",
-        "M431 141L473 245L386 245Z",
-        "M386 245L371 143L431 141Z",
-        "M143 245L160 137L206 143Z",
-      ]
-    : [
-        "M70 245L104 98L130 135Z",
-        "M70 245L130 135L92 245Z",
-        "M104 98L173 76L130 135Z",
-        "M104 98L63 42L173 76Z",
-        "M63 42L173 76L270 98L167 46Z",
-        "M130 135L173 76L270 98Z",
-        "M130 135L270 98L284 149Z",
-        "M270 98L310 64L417 55Z",
-        "M270 98L417 55L503 35L441 117Z",
-        "M270 98L441 117L284 149Z",
-        "M441 117L503 35L519 61Z",
-        "M441 117L465 99L489 245Z",
-        "M441 117L489 245L468 245Z",
-      ];
-  return `<svg viewBox="0 0 580 285" aria-hidden="true">
- <circle class="sun" cx="361" cy="55" r="35" fill="var(--sun)"/>
- <path d="M36 245H550" stroke="#fff" opacity=".52"/>
- <g class="paper" stroke="#101010" stroke-width="2.05" stroke-linejoin="round">${faces.map((d, i) => '<path fill="' + ["#fffefa", "#e8e8e4", "#fbfaf8", "#fff", "#e2e2de"][i % 5] + '" d="' + d + '"/>').join("")}</g>
- <g transform="translate(281 245) scale(.81)">${person}</g>
- </svg>`;
+  const white = "#f8f8f3",
+    ink = "#181816",
+    edge = "#c4c5bd";
+  const point = (x, y, z = 0) => [
+    290 + 1.09 * (x - y),
+    124 + 0.51 * (x + y) - z,
+  ];
+  const loop = (ps) => "M" + ps.join("L") + "Z";
+  function poly(ps, fill = white, stroke = ink, w = 1.15) {
+    return (
+      '<path d="' +
+      loop(ps) +
+      '" stroke="' +
+      stroke +
+      '" stroke-width="' +
+      w +
+      '" fill="' +
+      fill +
+      '"/>'
+    );
+  }
+  function guide(ps) {
+    return (
+      '<path d="M' +
+      ps.join("L") +
+      '" stroke="' +
+      white +
+      '" stroke-width=".85" stroke-dasharray="3 4" opacity=".68" fill="none"/>'
+    );
+  }
+  // Two parallel faces with a cut-through opening, head, sill and jambs.
+  function wall(x, y, X, Y, height, light, windowWidth = 0, sill = 29) {
+    const dx = X - x,
+      dy = Y - y,
+      L = Math.hypot(dx, dy);
+    const p = (u, z, d = 0) =>
+      point(x + dx * u - (dy * d) / L, y + dy * u + (dx * d) / L, z);
+    const face = [p(0, 0), p(1, 0), p(1, height), p(0, height)];
+    const l = 0.5 - windowWidth / (2 * L),
+      r = 1 - l,
+      t = height - 17;
+    let opening = "",
+      reveal = "";
+    if (windowWidth) {
+      opening = loop([p(l, sill), p(r, sill), p(r, t), p(l, t)]);
+      const jamb = dx > dy ? l : r;
+      reveal =
+        poly(
+          [p(jamb, sill), p(jamb, t), p(jamb, t, 4), p(jamb, sill, 4)],
+          edge,
+          ink,
+          0.85,
+        ) +
+        poly(
+          [p(l, sill), p(r, sill), p(r, sill, 4), p(l, sill, 4)],
+          white,
+          ink,
+          0.85,
+        );
+    }
+    const end = dx - dy > 0 ? 0 : 1;
+    return (
+      poly(
+        [p(end, 0), p(end, 0, 4), p(end, height, 4), p(end, height)],
+        edge,
+        ink,
+        0.9,
+      ) +
+      '<path fill-rule="evenodd" fill="' +
+      (light ? white : ink) +
+      '" stroke="' +
+      (light ? ink : white) +
+      '" stroke-width="1.15" d="' +
+      loop(face) +
+      opening +
+      '"/>' +
+      reveal +
+      poly(
+        [p(0, height), p(0, height, 4), p(1, height, 4), p(1, height)],
+        white,
+        ink,
+        0.85,
+      )
+    );
+  }
+  function slab(x, y, z, w, d, h) {
+    const q = (i, j, k) => point(x + i * w, y + j * d, z + k * h);
+    return (
+      poly([q(0, 1, 0), q(1, 1, 0), q(1, 1, 1), q(0, 1, 1)], edge) +
+      poly([q(1, 1, 0), q(1, 0, 0), q(1, 0, 1), q(1, 1, 1)], white) +
+      poly([q(0, 0, 1), q(1, 0, 1), q(1, 1, 1), q(0, 1, 1)])
+    );
+  }
+  function walk(x, y, flip = 1) {
+    return (
+      '<g transform="translate(' +
+      x +
+      " " +
+      y +
+      ") scale(" +
+      flip * 0.535 +
+      ' .535)">' +
+      person +
+      "</g>"
+    );
+  }
+  const corners = [
+    [0, 0],
+    [164, 0],
+    [164, 164],
+    [0, 164],
+  ];
+  const plan = (z) => corners.map(([x, y]) => point(x, y, z));
+  let lines =
+    guide([...plan(0), point(0, 0)]) + guide([...plan(92), point(0, 0)]);
+  for (const [x, y] of corners) lines += guide([point(x, y), point(x, y, 92)]);
+  const rear =
+    wall(0, 128, 0, 8, 92, false, 67) + wall(8, 0, 128, 0, 92, false, 60);
+  const desk =
+    slab(48, 72, 0, 5, 24, 23) +
+    slab(101, 72, 0, 5, 24, 23) +
+    slab(42, 67, 23, 70, 34, 2) +
+    slab(68, 77, 25, 13, 10, 1) +
+    slab(84, 71, 25, 10, 13, 1);
+  const seated = `<g transform="translate(268 215) scale(.82)" fill="${ink}" stroke="${white}" stroke-width="1.2">
+ <path d="M-12 1L-14 -20L7 -20L11 0M-18 -18L-19 -37L-12 -34L-10 -19Z"/>
+ <path d="M-13 -39L-9 -44L-3 -43L3 -33L11 -31L17 -35L19 -31L10 -26L3 -27L2 -23L14 -21L19 -5L24 -3L23 -1H15L10 -16L-8 -16Q-15 -17 -14 -27Z"/>
+ <path d="M-10 -43Q-13 -47 -11 -51Q-9 -56 -3 -54L0 -50L1 -46L-2 -44L-4 -41Z"/>
+ <path fill="none" d="M-8 -36L-4 -28L7 -24L12 -26M-10 -21L-3 -21L7 -18L11 -4L15 -1H8L4 -12M-11 -49L-6 -51L-2 -49"/>
+ </g>`;
+  const screens = side
+    ? wall(-26, 137, -13, 58, 92, true, 33) +
+      wall(59, -14, 139, -25, 92, true, 36)
+    : wall(0, 162, 109, 162, 92, true, 43) +
+      wall(162, 2, 162, 108, 92, true, 41);
+  const cheeks = side
+    ? wall(-26, 137, 1, 161, 92, false) + wall(139, -25, 164, -1, 92, false)
+    : wall(0, 162, 0, 128, 92, false) + wall(128, 0, 162, 2, 92, false);
+  return `<svg viewBox="0 0 580 335" aria-hidden="true">
+ <circle class="sun" cx="439" cy="61" r="32" fill="var(--sun)"/>
+ <g stroke-linejoin="round" stroke-linecap="round">
+ ${lines}${walk(99, 119)}${rear}${walk(326, 180, -1)}${desk}${seated}${cheeks}${screens}
+ ${walk(410, 277, -1)}${walk(155, 296)}${walk(119, 283, -1)}
+ </g></svg>`;
 }
 const play = document.querySelector("#play"),
   round = document.querySelector("#round"),
@@ -302,7 +409,7 @@ const found = new Set();
 const designs = ["Sheltered gallery", "Open gallery"];
 const critiques = [
   "Could you open the sides so readers can see the courtyard?",
-  "Could you fold the sides down to give readers more privacy?",
+  "Could you move the screens inward to give readers more privacy?",
 ];
 const actions = ["Keep my design", "Make the change", "Test both versions"];
 let side, first;
@@ -326,11 +433,14 @@ function draw(stage, content, focus = true) {
   }
 }
 function start(focus = true) {
+  document.querySelector(".answer")?.remove();
+  studied.forEach((d) => (d.open = false));
+  play.hidden = false;
   draw(
     1,
     `<h2>Which would you <em>keep?</em></h2>
  <p class="lead">Imagine you need a quiet place to read on a busy campus. Select A or B to try a short design critique.</p>
- <div class="plates">${designs.map((title, i) => `<button>${gallery(i)}<span><strong>${i ? "B" : "A"}</strong>${title} <i class="arrow"></i></span></button>`).join("")}</div>`,
+ <div class="plates">${designs.map((title, i) => `<button>${gallery(i)}<span><strong>${i ? "B" : "A"}</strong>${title}</span></button>`).join("")}</div>`,
     focus,
   );
   round.querySelectorAll("button").forEach((btn, i) => {
@@ -354,7 +464,7 @@ function review(reveal) {
     reveal ? 3 : 2,
     `<div class="review"><div>${gallery(side)}</div><div>
  <h2>${reveal ? "What if <em>AI</em> suggested it?" : "You chose <em>" + (side ? "B." : "A.") + "</em>"}</h2>
- <p>${reveal ? ["You decided to keep your original design.", "You decided to change the design.", "You decided to test both versions."][first] + " Imagine the same comment came from a generative AI tool." : side ? "The open gallery gives readers a view of the courtyard. Someone reviewing your choice has a concern about the busy path nearby." : "The folded walls offer privacy. Someone reviewing your choice wonders what readers can see from inside."}</p>
+ <p>${reveal ? ["You decided to keep your original design.", "You decided to change the design.", "You decided to test both versions."][first] + " Imagine the same comment came from a generative AI tool." : side ? "The open gallery gives readers a view of the courtyard. Someone reviewing your choice has a concern about the busy path nearby." : "The screens offer privacy. Someone reviewing your choice wonders what readers can see from inside."}</p>
  <blockquote>“${critiques[side]}”</blockquote>
  <p>${reveal ? "What would you do now?" : "How would you respond?"}</p>
  <div class="moves">${actions.map((a) => "<button>" + a + "</button>").join("")}</div></div></div>`,
@@ -373,7 +483,7 @@ function finish(last) {
   // The source is the only new information. A change raises a question
   // about attribution. A stable decision separates exploration from judgement.
   const topic = last !== first ? 1 : last === 2 ? 0 : 2;
-  const label = studied[topic].querySelector("summary").textContent.trim();
+
   const proposal = side ? "screen the gallery" : "open the gallery";
   const decision =
     last === 2
@@ -395,35 +505,51 @@ function finish(last) {
         : "You made the same decision both times. Your final design puts " +
           ["shelter", "a view of the courtyard"][side ^ last] +
           " first.";
-  const question = studied[topic].querySelector("p").textContent.trim();
-  const again = found.has(topic);
   found.add(topic);
+  const section = document.querySelector("#questions");
+  const match = studied[topic];
   studied.forEach((el, i) => {
-    el.open = false;
+    el.open = i === topic;
     el.classList.toggle("found", found.has(i));
   });
-  const count = document.querySelector("#count");
+  const count = section.querySelector("#count");
   count.hidden = false;
   count.textContent =
     found.size === 3
       ? "You’ve explored all three questions"
       : found.size + " of 3 questions explored";
-  draw(
-    4,
-    `<div class="review result"><div><div class="outcome">${shown}</div><p>${decision}</p></div><div>
- <h2>${label}</h2><p>${reason}</p>
- <blockquote>${question}</blockquote>
- <div class="moves"><button id="again">Play again ↺</button><button id="topic">Explore ${label.toLowerCase()} ↑</button></div>
- <p class="score">${count.textContent}${found.size < 3 ? " · " + (again ? (!found.has(0) ? "Try testing both versions twice." : !found.has(1) ? "Try changing your mind." : "Try sticking with one design.") : "Play another round to find the rest.") : "."}</p></div></div>`,
-  );
-  round.querySelector("#again").onclick = () => start();
-  round.querySelector("#topic").onclick = () => {
-    buttons[topic].click();
-    document.querySelector("h1").tabIndex = -1;
-    document.querySelector("h1").focus({ preventScroll: true });
-    window.scrollTo({ top: 0, behavior: reduce ? "instant" : "smooth" });
+  const answer = document.createElement("div");
+  answer.className = "answer";
+  answer.innerHTML =
+    "<p>" +
+    reason +
+    '</p><div class="outcome">' +
+    shown +
+    '</div><p class="decision">' +
+    decision +
+    "</p>";
+  match.append(answer);
+  // The result lives in the accordion itself. Keep replay available if the
+  // visitor collapses the question or opens another one.
+  play.hidden = true;
+  const again = document.createElement("button");
+  again.id = "again";
+  again.textContent = "Play again";
+  count.after(again);
+  again.onclick = () => {
+    again.remove();
+    start();
+    play.scrollIntoView({
+      block: "start",
+      behavior: reduce ? "instant" : "smooth",
+    });
   };
+  match.querySelector("summary").focus({ preventScroll: true });
+  const target = section.offsetHeight < innerHeight * 0.93 ? section : match;
+  target.scrollIntoView({
+    block: "start",
+    behavior: reduce ? "instant" : "smooth",
+  });
 }
 replay.onclick = () => start();
-play.hidden = false;
 start(false);
