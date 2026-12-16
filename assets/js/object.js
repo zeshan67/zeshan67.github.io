@@ -144,7 +144,7 @@
       c = Math.max(0, t - 1),
       a = 1 - b - c;
     // Opposite azimuths keep the spheres apart even in transit.
-    const phi = pi * (0.75 - 0.5 * b);
+    const phi = pi * (0.75 - 0.35 * b);
     function place(s, r, z, size) {
       s.position.set(r * cos(phi), r * sin(phi), z);
       s.position.clampLength(0, inner - size);
@@ -222,11 +222,12 @@
       a = Math.max(0, 1 - t),
       c = Math.max(0, t - 1);
     sculpture.rotation.set(
-      0.42 * a - 0.27 * b + 0.48 * c,
-      yaw + tilt + 0.22 * a + 0.54 * b,
-      0.29 * a + 0.6 * b - 0.26 * c,
+      -0.26 * a - 0.85 * b + 0.82 * c,
+      yaw + tilt + 0.2 * a - 0.1 * b - 0.89 * c,
+      0.32 * a - 0.61 * b - 0.96 * c,
       "ZYX",
     );
+    rotateTerms((yaw + tilt) * 24 + t * 60);
     renderer.render(scene, camera);
   }
   function resize() {
@@ -237,7 +238,7 @@
       Math.min(2, devicePixelRatio, 1600 / Math.max(w, h)),
     );
     renderer.setSize(w, h, false);
-    const s = 4.2 / Math.min(w, h);
+    const s = 4.64 / Math.min(w, h);
     Object.assign(camera, {
       left: -w * s,
       right: w * s,

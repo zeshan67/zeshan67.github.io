@@ -116,6 +116,9 @@
               aria-label="Rotate sculpture with left and right arrows. Home resets the view."
               tabindex="0"
             ></canvas>
+            <svg class="orbit" viewBox="0 0 500 500" aria-hidden="true">
+              <g id="terms"></g>
+            </svg>
           </div>
           <figcaption>
             <button hidden id="reset" title="Reset view">↺ Reset</button
@@ -129,52 +132,38 @@
         </div>
       </section>
       <section class="block dark" id="research">
-        <h2>Which would you <em>keep?</em></h2>
-        <p class="lead">
-          You’re designing a quiet place to read on a busy campus. Which idea
-          would you develop?
-        </p>
-        <div class="choices" hidden>
-          <button aria-pressed="false">
-            <svg viewBox="0 0 560 310" aria-hidden="true"></svg
-            ><span>A &nbsp; Enclose</span>
-          </button>
-          <button aria-pressed="false">
-            <svg viewBox="0 0 560 310" aria-hidden="true"></svg
-            ><span>B &nbsp; Open</span>
-          </button>
-        </div>
-        <div id="response" aria-live="polite">
-          <p>
-            Would you respond differently to the same critique from an
-            instructor and a generative AI tool?
-          </p>
+        <div id="play" hidden>
+          <div class="progress">
+            <div class="steps" aria-hidden="true"><i></i><i></i><i></i></div>
+            <button id="replay" hidden>Start over ↺</button>
+          </div>
+          <div id="round"></div>
         </div>
         <div class="split">
-          <h3>Questions I study</h3>
+          <div>
+            <h3>Questions I study</h3>
+            <p id="count" hidden></p>
+          </div>
           <div>
             <details>
               <summary>Creative learning</summary>
               <p>
-                What do students learn between the first sketch and the final
-                review? I’m interested in how they find references, try out
-                ideas and explain what changed after critique.
+                When students build another version of an idea, what do they
+                learn that they missed in the first sketch?
               </p>
             </details>
             <details>
               <summary>Human–AI interaction</summary>
               <p>
-                When does a student trust a suggestion? I study how the
-                perceived source of feedback shapes what designers accept,
-                question or revise.
+                Does knowing that generative AI wrote a critique change which
+                suggestions students act on?
               </p>
             </details>
             <details>
               <summary>Design judgement</summary>
               <p>
-                If a tool can produce dozens of convincing alternatives in
-                seconds, how does a student learn to tell which idea deserves
-                another day of work?
+                How do students decide which qualities of a design to protect
+                and which to give up when they revise it?
               </p>
             </details>
           </div>
