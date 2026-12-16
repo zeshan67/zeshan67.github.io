@@ -261,7 +261,7 @@ function gallery(side) {
     edge = "#c4c5bd";
   const point = (x, y, z = 0) => [
     290 + 1.09 * (x - y),
-    124 + 0.51 * (x + y) - z,
+    148 + 0.51 * (x + y) - z,
   ];
   const loop = (ps) => "M" + ps.join("L") + "Z";
   function poly(ps, fill = white, stroke = ink, w = 1.15) {
@@ -286,59 +286,46 @@ function gallery(side) {
       '" stroke-width=".85" stroke-dasharray="3 4" opacity=".68" fill="none"/>'
     );
   }
-  // Two parallel faces with a cut-through opening, head, sill and jambs.
-  function wall(x, y, X, Y, height, light, windowWidth = 0, sill = 29) {
-    const dx = X - x,
-      dy = Y - y,
-      L = Math.hypot(dx, dy);
-    const p = (u, z, d = 0) =>
-      point(x + dx * u - (dy * d) / L, y + dy * u + (dx * d) / L, z);
-    const face = [p(0, 0), p(1, 0), p(1, height), p(0, height)];
-    const l = 0.5 - windowWidth / (2 * L),
+  // The camera looks along the plan diagonal. Offset each back face away
+  // from the camera, then draw the exposed end, sill and opposite jamb.
+  function panel(a, b, h0, h1, light) {
+    const dx = b[0] - a[0],
+      dy = b[1] - a[1],
+      length = Math.hypot(dx, dy);
+    const depth = (Math.sign(dy - dx) * 3.6) / length;
+    const at = (u, z, d = 0) =>
+      point(a[0] + u * dx - dy * depth * d, a[1] + u * dy + dx * depth * d, z);
+    const top = (u, d) => at(u, h0 + (h1 - h0) * u, d);
+    const end = dx + dy > 0 ? 1 : 0;
+    const l = light ? 0.34 : 0.28,
       r = 1 - l,
-      t = height - 17;
-    let opening = "",
-      reveal = "";
-    if (windowWidth) {
-      opening = loop([p(l, sill), p(r, sill), p(r, t), p(l, t)]);
-      const jamb = dx > dy ? l : r;
-      reveal =
-        poly(
-          [p(jamb, sill), p(jamb, t), p(jamb, t, 4), p(jamb, sill, 4)],
-          edge,
-          ink,
-          0.85,
-        ) +
-        poly(
-          [p(l, sill), p(r, sill), p(r, sill, 4), p(l, sill, 4)],
-          white,
-          ink,
-          0.85,
-        );
-    }
-    const end = dx - dy > 0 ? 0 : 1;
+      j = end ? l : r;
+    const sill = 30,
+      head = light ? 72 : 66;
+    const hole = loop([at(l, sill), at(l, head), at(r, head), at(r, sill)]);
+    const face = loop([at(0, 0), top(0), top(1), at(1, 0)]);
+    const trim = light ? ink : white;
     return (
       poly(
-        [p(end, 0), p(end, 0, 4), p(end, height, 4), p(end, height)],
+        [at(end, 0), at(end, 0, 1), top(end, 1), top(end)],
         edge,
-        ink,
-        0.9,
-      ) +
-      '<path fill-rule="evenodd" fill="' +
-      (light ? white : ink) +
-      '" stroke="' +
-      (light ? ink : white) +
-      '" stroke-width="1.15" d="' +
-      loop(face) +
-      opening +
-      '"/>' +
-      reveal +
-      poly(
-        [p(0, height), p(0, height, 4), p(1, height, 4), p(1, height)],
-        white,
-        ink,
+        trim,
         0.85,
-      )
+      ) +
+      `<path fill-rule="evenodd" fill="${light ? white : ink}" stroke="${trim}" stroke-width="1.15" d="${face + hole}"/>` +
+      poly(
+        [at(j, sill), at(j, head), at(j, head, 1), at(j, sill, 1)],
+        edge,
+        trim,
+        0.85,
+      ) +
+      poly(
+        [at(l, sill), at(r, sill), at(r, sill, 1), at(l, sill, 1)],
+        white,
+        trim,
+        0.85,
+      ) +
+      poly([top(0), top(0, 1), top(1, 1), top(1)], white, ink, 0.85)
     );
   }
   function slab(x, y, z, w, d, h) {
@@ -362,43 +349,57 @@ function gallery(side) {
       "</g>"
     );
   }
-  const corners = [
-    [0, 0],
-    [164, 0],
-    [164, 164],
-    [0, 164],
-  ];
-  const plan = (z) => corners.map(([x, y]) => point(x, y, z));
-  let lines =
-    guide([...plan(0), point(0, 0)]) + guide([...plan(92), point(0, 0)]);
-  for (const [x, y] of corners) lines += guide([point(x, y), point(x, y, 92)]);
-  const rear =
-    wall(0, 128, 0, 8, 92, false, 67) + wall(8, 0, 128, 0, 92, false, 60);
+  // A pair of mirrored, equal-length leaves turn about fixed pivots.
+  // All four panel ends have the same clearance along the rear axes.
+  const gap = 16,
+    pivot = 146,
+    reach = 116;
+  const angle = ((side ? 83 : 14) * Math.PI) / 180;
+  const tip = [reach * Math.cos(angle), pivot + reach * Math.sin(angle)];
+  const mirror = ([x, y]) => [y, x];
+  const inner = [0, gap / Math.SQRT2],
+    outer = [0, pivot - gap],
+    hinge = [0, pivot];
+  const pair = (a, b, h0, h1, light) =>
+    panel(a, b, h0, h1, light) + panel(mirror(a), mirror(b), h0, h1, light);
+  const rear = pair(inner, outer, 63, 139, false);
+  const screens = pair(hinge, tip, 139, 61, true);
+  let lines = "";
+  for (const reflect of [(p) => p, mirror]) {
+    const project = (p, z = 0) => point(...reflect(p), z);
+    for (const offset of [0, pivot]) {
+      lines += guide([
+        project([offset, offset - (offset ? 210 : 98)]),
+        project([offset, offset + (offset ? 88 : 253)]),
+      ]);
+    }
+    for (const [p, h] of [
+      [hinge, 139],
+      [tip, 61],
+      [inner, 63],
+    ]) {
+      lines += guide([project(p, -21), project(p, h + 24)]);
+    }
+    lines += guide([project(outer, 139), project(hinge, 139)]);
+    lines += guide([project(hinge), project(tip)]);
+  }
   const desk =
     slab(48, 72, 0, 5, 24, 23) +
     slab(101, 72, 0, 5, 24, 23) +
     slab(42, 67, 23, 70, 34, 2) +
     slab(68, 77, 25, 13, 10, 1) +
     slab(84, 71, 25, 10, 13, 1);
-  const seated = `<g transform="translate(268 215) scale(.82)" fill="${ink}" stroke="${white}" stroke-width="1.2">
+  const seated = `<g transform="translate(268 239) scale(.82)" fill="${ink}" stroke="${white}" stroke-width="1.2">
  <path d="M-12 1L-14 -20L7 -20L11 0M-18 -18L-19 -37L-12 -34L-10 -19Z"/>
  <path d="M-13 -39L-9 -44L-3 -43L3 -33L11 -31L17 -35L19 -31L10 -26L3 -27L2 -23L14 -21L19 -5L24 -3L23 -1H15L10 -16L-8 -16Q-15 -17 -14 -27Z"/>
  <path d="M-10 -43Q-13 -47 -11 -51Q-9 -56 -3 -54L0 -50L1 -46L-2 -44L-4 -41Z"/>
  <path fill="none" d="M-8 -36L-4 -28L7 -24L12 -26M-10 -21L-3 -21L7 -18L11 -4L15 -1H8L4 -12M-11 -49L-6 -51L-2 -49"/>
  </g>`;
-  const screens = side
-    ? wall(-26, 137, -13, 58, 92, true, 33) +
-      wall(59, -14, 139, -25, 92, true, 36)
-    : wall(0, 162, 109, 162, 92, true, 43) +
-      wall(162, 2, 162, 108, 92, true, 41);
-  const cheeks = side
-    ? wall(-26, 137, 1, 161, 92, false) + wall(139, -25, 164, -1, 92, false)
-    : wall(0, 162, 0, 128, 92, false) + wall(128, 0, 162, 2, 92, false);
-  return `<svg viewBox="0 0 580 335" aria-hidden="true">
- <circle class="sun" cx="439" cy="61" r="32" fill="var(--sun)"/>
+  return `<svg viewBox="0 -20 580 396" aria-hidden="true">
  <g stroke-linejoin="round" stroke-linecap="round">
- ${lines}${walk(99, 119)}${rear}${walk(326, 180, -1)}${desk}${seated}${cheeks}${screens}
- ${walk(410, 277, -1)}${walk(155, 296)}${walk(119, 283, -1)}
+ ${lines}<circle class="sun" cx="290" cy="48" r="28" fill="var(--sun)"/>
+ ${rear}${walk(334, 205, -1)}${desk}${seated}${screens}
+ ${walk(151, 321)}${walk(429, 321, -1)}
  </g></svg>`;
 }
 const play = document.querySelector("#play"),
@@ -412,13 +413,13 @@ const critiques = [
   "Could you move the screens inward to give readers more privacy?",
 ];
 const actions = ["Keep my design", "Make the change", "Test both versions"];
-let side, first;
+let side;
 function draw(stage, content, focus = true) {
   play.dataset.step = stage;
   [...play.querySelectorAll(".steps i")].forEach((dot, i) =>
     dot.classList.toggle("done", i < stage),
   );
-  replay.hidden = stage === 1 || stage === 4;
+  replay.hidden = stage === 1;
   round.innerHTML = content;
   if (focus) {
     const h = round.querySelector("h2");
@@ -433,6 +434,7 @@ function draw(stage, content, focus = true) {
   }
 }
 function start(focus = true) {
+  document.querySelector(".sketch")?.remove();
   document.querySelector(".answer")?.remove();
   studied.forEach((d) => (d.open = false));
   play.hidden = false;
@@ -446,7 +448,7 @@ function start(focus = true) {
   round.querySelectorAll("button").forEach((btn, i) => {
     btn.onclick = () => {
       side = i;
-      review(false);
+      review();
     };
     btn.onpointermove = (e) => {
       if (reduce || e.pointerType !== "mouse") return;
@@ -459,32 +461,33 @@ function start(focus = true) {
     btn.onpointerleave = () => btn.style.removeProperty("--shift");
   });
 }
-function review(reveal) {
+function review() {
   draw(
-    reveal ? 3 : 2,
+    2,
     `<div class="review"><div>${gallery(side)}</div><div>
- <h2>${reveal ? "What if <em>AI</em> suggested it?" : "You chose <em>" + (side ? "B." : "A.") + "</em>"}</h2>
- <p>${reveal ? ["You decided to keep your original design.", "You decided to change the design.", "You decided to test both versions."][first] + " Imagine the same comment came from a generative AI tool." : side ? "The open gallery gives readers a view of the courtyard. Someone reviewing your choice has a concern about the busy path nearby." : "The screens offer privacy. Someone reviewing your choice wonders what readers can see from inside."}</p>
+ <h2>You chose <em>${side ? "B." : "A."}</em></h2>
+ <p>${side ? "You have a view of the courtyard, but people walk past your desk." : "The screens give you privacy, but they limit your view."} An AI tool suggests a change.</p>
  <blockquote>“${critiques[side]}”</blockquote>
- <p>${reveal ? "What would you do now?" : "How would you respond?"}</p>
+ <p>How would you respond?</p>
  <div class="moves">${actions.map((a) => "<button>" + a + "</button>").join("")}</div></div></div>`,
   );
-  round.querySelectorAll(".moves button").forEach(
-    (b, i) =>
-      (b.onclick = () => {
-        if (!reveal) {
-          first = i;
-          review(true);
-        } else finish(i);
-      }),
-  );
+  round
+    .querySelectorAll(".moves button")
+    .forEach((button, i) => (button.onclick = () => finish(i)));
 }
+const narrow = matchMedia("(max-width: 760px)");
+function positionSketch() {
+  const sketch = document.querySelector(".sketch");
+  if (!sketch) return;
+  const answer = document.querySelector(".answer");
+  if (narrow.matches)
+    answer.parentElement.querySelector("summary").after(sketch);
+  else document.querySelector("#questions > div").append(sketch);
+}
+narrow.addEventListener("change", positionSketch);
 function finish(last) {
-  // The source is the only new information. A change raises a question
-  // about attribution. A stable decision separates exploration from judgement.
-  const topic = last !== first ? 1 : last === 2 ? 0 : 2;
-
-  const proposal = side ? "screen the gallery" : "open the gallery";
+  // Keep, adopt the AI suggestion, or explore both alternatives.
+  const topic = [2, 1, 0][last];
   const decision =
     last === 2
       ? "Compare both sketches"
@@ -495,16 +498,13 @@ function finish(last) {
     last === 2
       ? gallery(side) + gallery(1 - side)
       : gallery(last === 1 ? 1 - side : side);
-  const reason =
-    topic === 1
-      ? "You changed your mind about whether to " +
-        proposal +
-        " after you saw the AI label. Did knowing the source affect your decision?"
-      : topic === 0
-        ? "You chose to test both designs each time. Comparing the two could help you see how much privacy a reader would trade for a view."
-        : "You made the same decision both times. Your final design puts " +
-          ["shelter", "a view of the courtyard"][side ^ last] +
-          " first.";
+  const reason = [
+    side
+      ? "You kept the view of the courtyard. What made the view worth the risk of distraction?"
+      : "You kept the screens. What made privacy more important to you than a view?",
+    "You took the AI tool’s advice. Would you have made the same change if a classmate had suggested it?",
+    "You chose to compare the two layouts. Where would you sit in each one, and what would you notice from there?",
+  ][last];
   found.add(topic);
   const section = document.querySelector("#questions");
   const match = studied[topic];
@@ -520,15 +520,9 @@ function finish(last) {
       : found.size + " of 3 questions explored";
   const answer = document.createElement("div");
   answer.className = "answer";
-  answer.innerHTML =
-    "<p>" +
-    reason +
-    '</p><div class="outcome">' +
-    shown +
-    '</div><p class="decision">' +
-    decision +
-    "</p>";
+  answer.innerHTML = `<div class="sketch"><div class="outcome">${shown}</div><div class="decision">${decision}</div></div><p>${reason}</p>`;
   match.append(answer);
+  positionSketch();
   // The result lives in the accordion itself. Keep replay available if the
   // visitor collapses the question or opens another one.
   play.hidden = true;

@@ -1108,12 +1108,12 @@ h1 span {
 #questions summary:focus:not(:focus-visible) {
   outline: none;
 }
-.answer svg {
+.sketch svg {
   width: 100%;
   max-height: 220px;
   min-width: 0;
 }
-.answer .decision {
+.sketch .decision {
   font-size: 0.86em;
   text-align: center;
   margin: 0;
@@ -1154,7 +1154,7 @@ h1 span {
     font-size: 16.8px;
     padding: 12px 14px;
   }
-  #questions .answer svg {
+  #questions .sketch svg {
     max-height: 160px;
   }
   #questions {
@@ -1166,5 +1166,65 @@ h1 span {
   }
   #again {
     font-size: 16px;
+  }
+}
+
+.answer p {
+  margin: 0;
+}
+.sketch {
+  min-width: 0;
+  margin-top: 1.5em;
+}
+.sketch .decision {
+  font-size: clamp(13px, 1.1vw, 18px);
+  line-height: 1.25;
+}
+.sketch .outcome svg:not(:only-child) {
+  width: 50%;
+}
+@media (max-width: 760px) {
+  #questions details {
+    display: flow-root;
+  }
+  #questions .sketch {
+    float: left;
+    width: 40%;
+    margin: 1.25em 12px 8px 0;
+  }
+  #questions .outcome {
+    flex-direction: column;
+  }
+  #questions .sketch svg:not(:only-child) {
+    width: 100%;
+    max-height: 100px;
+  }
+  #questions .answer p {
+    font-size: 16px;
+  }
+  .review {
+    grid-template-columns: 38% 1fr;
+    align-items: start;
+  }
+  .review > div:first-child {
+    margin-top: 4px;
+  }
+  .review > div:last-child {
+    display: contents;
+  }
+  .review > div:first-child {
+    grid-row: 1/3;
+    align-self: center;
+  }
+  .review blockquote,
+  .review p:last-of-type,
+  .review .moves {
+    grid-column: 1/-1;
+  }
+  #research .review h2 {
+    font-size: clamp(25px, 7vw, 34px);
+  }
+  .review p {
+    margin: 0;
   }
 }
