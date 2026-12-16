@@ -250,6 +250,69 @@ function lightMap(x, y) {
   edges.forEach((e, j) => e.classList.toggle("lit", links[j].includes(active)));
 }
 vocabulary(0);
+// Source rectangles for standing visitors on the transparent 2048 × 1152 sheet.
+const readers = [
+  [1224, 321, 108, 222],
+  [1362, 330, 130, 219],
+  [1557, 322, 111, 220],
+  [1720, 320, 99, 222],
+  [1850, 326, 105, 217],
+  [1606, 590, 100, 226],
+  [1742, 600, 92, 217],
+  [1864, 608, 119, 208],
+  [816, 883, 162, 217],
+  [1052, 883, 124, 211],
+  [1231, 888, 97, 209],
+  [1600, 880, 112, 226],
+];
+// Scatter within clear ground around each silhouette. Keep each arrangement
+// stable as the visitor moves through selection, review and results.
+const crowds = [
+  [
+    [71, 212],
+    [100, 342],
+    [481, 322],
+    [503, 170],
+  ],
+  [
+    [60, 258],
+    [130, 355],
+    [457, 354],
+    [524, 232],
+  ],
+].map((slots) => {
+  const available = readers.slice();
+  return slots.map(([x, y], i) => {
+    const [sx, sy, w, h] = available.splice(
+      Math.floor(Math.random() * available.length),
+      1,
+    )[0];
+    const scale = y < 270 ? 0.17 : 0.19;
+    return {
+      x: x + Math.random() * 18 - 9 - (w * scale) / 2,
+      y: y + Math.random() * 24 - 12 - h * scale,
+      sx,
+      sy,
+      w,
+      h,
+      scale,
+      depth: [-0.55, 0.85, -0.95, 0.65][i],
+    };
+  });
+});
+let modelNumber = 0;
+function people(side) {
+  const id = "readers-" + ++modelNumber;
+  return (
+    `<defs><image id="${id}" href="assets/gallery-people.webp" width="2048" height="1152"/></defs>` +
+    crowds[side]
+      .map(
+        ({ x, y, sx, sy, w, h, scale, depth }) =>
+          `<g class="visitor" style="--depth:${depth}"><svg x="${x}" y="${y}" width="${w * scale}" height="${h * scale}" viewBox="${sx} ${sy} ${w} ${h}" overflow="hidden"><use href="#${id}"/></svg></g>`,
+      )
+      .join("")
+  );
+}
 // Both models share one transparent sheet. The nested viewport isolates
 // one half without resampling the original or including the adjacent model.
 function gallery(side) {
@@ -262,6 +325,7 @@ function gallery(side) {
     <svg x="${side ? 87 : 74}" y="53" width="422" height="336" viewBox="${left} 182 1024 816" overflow="hidden">
       <image href="assets/gallery-pair.webp" width="2048" height="1152"/>
     </svg>
+    ${people(side)}
   </svg>`;
 }
 const play = document.querySelector("#play"),
@@ -312,17 +376,41 @@ function start(focus = true) {
       side = i;
       review();
     };
-    btn.onpointermove = (e) => {
-      if (reduce || e.pointerType !== "mouse") return;
-      const r = btn.getBoundingClientRect();
-      btn.style.setProperty(
-        "--shift",
-        ((e.clientX - r.left) / r.width - 0.5) * 17 + "px",
-      );
-    };
-    btn.onpointerleave = () => btn.style.removeProperty("--shift");
   });
 }
+// Delegate to the shared section so replayed and newly expanded models work too.
+const research = document.querySelector("#research");
+function motionArea(e) {
+  return e.target.closest(".plates button, .review > div:first-child, .sketch");
+}
+function moveVisitors(e) {
+  if (reduce) return;
+  const area = motionArea(e);
+  if (!area) return;
+  const r = area.getBoundingClientRect();
+  area.style.setProperty(
+    "--shift",
+    ((e.clientX - r.left) / r.width - 0.5) * 17 + "px",
+  );
+  area.style.setProperty(
+    "--drift",
+    ((e.clientY - r.top) / r.height - 0.5) * 10 + "px",
+  );
+}
+function resetVisitors(e) {
+  const area = motionArea(e);
+  if (!area || (e.type === "pointerout" && area.contains(e.relatedTarget)))
+    return;
+  area.style.removeProperty("--shift");
+  area.style.removeProperty("--drift");
+}
+research.addEventListener("pointermove", moveVisitors);
+research.addEventListener("pointerdown", moveVisitors);
+research.addEventListener("pointerout", resetVisitors);
+research.addEventListener("pointercancel", resetVisitors);
+research.addEventListener("pointerup", (e) => {
+  if (e.pointerType !== "mouse") resetVisitors(e);
+});
 function review() {
   draw(
     2,
@@ -344,7 +432,7 @@ function positionSketch() {
   const answer = document.querySelector(".answer");
   if (narrow.matches)
     answer.parentElement.querySelector("summary").after(sketch);
-  else document.querySelector("#questions > div").append(sketch);
+  else document.querySelector("#questions > div").after(sketch);
 }
 narrow.addEventListener("change", positionSketch);
 function finish(last) {

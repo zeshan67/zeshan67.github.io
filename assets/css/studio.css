@@ -868,6 +868,14 @@ h1[tabindex]:focus {
       transform: translateY(9px);
     }
   }
+  .visitor {
+    transform: translate(
+      calc(var(--depth) * var(--shift, 0px)),
+      calc(var(--depth) * var(--drift, 0px))
+    );
+    pointer-events: none;
+  }
+  .visitor,
   .sun {
     transition: transform 0.35s ease-out;
   }
@@ -1235,4 +1243,65 @@ h1 span {
 }
 #thinking {
   margin-bottom: 0.25em;
+}
+
+/* The heading and controls share a row above the result and questions. */
+#questions:has(#again) {
+  row-gap: clamp(18px, 2vw, 38px);
+}
+#questions:has(#again) > div:first-child {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2vw, 36px);
+}
+#questions:has(#again) h3 {
+  margin: 0 auto 0 0;
+}
+#questions:has(#again) #count {
+  margin: 0;
+}
+#questions:has(#again) > div:last-child {
+  border-bottom: var(--rule);
+}
+#questions > .sketch {
+  margin: 0;
+  padding-block: 1.6vw;
+  border-block: var(--rule);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+#questions > .sketch .gallery-model {
+  max-height: clamp(210px, 21vw, 350px);
+}
+#questions > .sketch .outcome {
+  justify-content: center;
+}
+#questions:has(#again) #again {
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  #questions:has(#again) > div:first-child {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+  }
+  #questions:has(#again) h3 {
+    grid-column: 1/-1;
+  }
+  #questions #count {
+    font-size: 14px;
+  }
+  #questions details:has(.sketch) > p,
+  #questions details:has(.sketch) .answer {
+    margin-left: calc(40% + 12px);
+  }
+  #questions details:has(.sketch) > p {
+    margin-top: 22px;
+  }
+  #questions .sketch {
+    margin-top: 22px;
+  }
 }
