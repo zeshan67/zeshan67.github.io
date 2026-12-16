@@ -12,6 +12,7 @@
     <link rel="icon" href="assets/favicon.svg" />
 
     <link rel="stylesheet" href="assets/css/studio.css" />
+    <script defer src="assets/vendor/gsap.min.js"></script>
     <script defer src="assets/js/studio.js"></script>
     <script defer src="assets/vendor/three-180.min.js"></script>
     <script defer src="assets/js/object.js"></script>
@@ -19,9 +20,68 @@
   <body id="top">
     <a class="skip" href="#main">Skip to content</a>
     <header>
-      <a class="brand" href="#top"
-        ><img src="assets/favicon.svg" width="46" height="46" alt="" />Asif
-        Hasan Zeshan</a
+      <a class="brand" href="#top">
+        <svg class="logo" viewBox="0 0 1338 1500" aria-hidden="true">
+          <defs>
+            <clipPath id="eye-clip">
+              <rect
+                class="eye-lid"
+                x="-140"
+                y="-132"
+                width="280"
+                height="264"
+              />
+            </clipPath>
+          </defs>
+          <path class="logo-ink" d="M0 0h1338v1339H393L233 1499V1339H0z" />
+          <path class="logo-paper" d="M32 33h612L32 644zM647 33h657L647 689z" />
+          <g transform="translate(375 695)" clip-path="url(#eye-clip)">
+            <circle class="logo-yellow" r="132" />
+            <g class="eye-v is-on"></g>
+            <g class="eye-v" fill="none" stroke-width="12">
+              <circle class="s-ink" r="97" stroke-width="14" />
+              <path
+                class="s-ink"
+                d="M-43.3 -25.0L47.7 -77.5M0.0 -50.0L91.0 2.5M43.3 -25.0L43.3 80.0M43.3 25.0L-47.7 77.5M0.0 50.0L-91.0 -2.5M-43.3 25.0L-43.3 -80.0"
+              />
+            </g>
+            <g class="eye-v">
+              <circle class="logo-ink" r="105" />
+              <g fill="none" class="s-yellow">
+                <circle r="88" stroke-width="5" />
+                <circle r="40" stroke-width="5" />
+                <path d="M-66 -8A66 66 0 0 1 -52 -41" stroke-width="20" />
+                <path d="M-44 -50A66 66 0 0 1 -22 -62" stroke-width="20" />
+              </g>
+              <circle class="logo-yellow" r="24" />
+            </g>
+            <g class="eye-v">
+              <g fill="none" class="s-ink" stroke-width="6">
+                <path d="M0 -118C30 -74 22 -32 -5 6C-28 42 -22 82 0 118" />
+                <path d="M-46 66L38 -56" />
+              </g>
+              <g class="logo-ink">
+                <circle cx="-46" cy="66" r="8.5" />
+                <circle cx="38" cy="-56" r="8.5" />
+                <circle cx="-5" cy="6" r="7.5" />
+              </g>
+              <g class="logo-yellow s-ink" stroke-width="5">
+                <rect x="-9" y="-131" width="18" height="18" />
+                <rect x="-9" y="113" width="18" height="18" />
+              </g>
+            </g>
+            <g class="eye-v">
+              <text class="logo-ink eye-num" y="42" text-anchor="middle">
+                0.1
+              </text>
+            </g>
+          </g>
+          <g class="logo-yellow">
+            <circle class="logo-dot" cx="759" cy="978" r="27" />
+            <circle class="logo-dot" cx="900" cy="978" r="27" />
+            <circle class="logo-dot" cx="1041" cy="978" r="27" />
+          </g></svg
+        >Asif Hasan Zeshan</a
       >
       <nav>
         <a href="#research">Research</a><a href="#publications">Publications</a
@@ -58,56 +118,42 @@
             ></canvas>
           </div>
           <figcaption>
-            <span class="mono" id="caption">Fig. 01 / Iteration</span
-            ><button hidden id="reset" title="Reset view">↺ Reset</button
+            <button hidden id="reset" title="Reset view">↺ Reset</button
             ><span hidden id="hint">↔ Drag to rotate</span>
           </figcaption>
         </figure>
         <div class="studies" hidden aria-label="Sculpture studies" role="group">
-          <button aria-pressed="true">
-            <small>01</small>Creative learning
-          </button>
-          <button aria-pressed="false">
-            <small>02</small>Human–AI interaction
-          </button>
-          <button aria-pressed="false">
-            <small>03</small>Design judgement
-          </button>
+          <button aria-pressed="true">Creative learning</button>
+          <button aria-pressed="false">Human–AI interaction</button>
+          <button aria-pressed="false">Design judgement</button>
         </div>
       </section>
       <section class="block dark" id="research">
-        <div class="line mono">
-          <span>01 / Research</span><span>Studio exercise</span>
-        </div>
-        <h2>Which one would<br />you keep?</h2>
+        <h2>Which would you keep?</h2>
         <p class="lead">
-          Imagine these are two early studies for a pavilion. The brief asks for
-          a quiet place to sit on a busy campus. Pick one to develop.
+          Two pavilions, one brief. Choose a quiet place to read on a busy
+          campus.
         </p>
         <div class="choices" hidden>
           <button aria-pressed="false">
-            <svg viewBox="0 0 500 300" aria-hidden="true"></svg>A &nbsp; /
-            &nbsp; Enclose
+            <svg viewBox="0 0 560 310" aria-hidden="true"></svg
+            ><span>A &nbsp; Enclosed court</span>
           </button>
           <button aria-pressed="false">
-            <svg viewBox="0 0 500 300" aria-hidden="true"></svg>B &nbsp; /
-            &nbsp; Open
+            <svg viewBox="0 0 560 310" aria-hidden="true"></svg
+            ><span>B &nbsp; Open canopy</span>
           </button>
         </div>
         <div id="response" aria-live="polite">
           <p>
-            Would you change your choice if a studio instructor preferred the
-            other design? What if an AI tool made the same recommendation?
+            Would you change your design if the same critique came from an AI
+            tool or your instructor?
           </p>
         </div>
-        <p class="fine">
-          Both drawings are generated by the same set of geometric rules. This
-          is a thought exercise. Your choice stays on this page.
-        </p>
         <div class="split">
           <h3>Questions I study</h3>
           <div>
-            <details open>
+            <details>
               <summary>Creative learning</summary>
               <p>
                 What do students learn between the first sketch and the final
@@ -135,9 +181,9 @@
         </div>
       </section>
       <section id="publications" class="block">
-        <div class="line mono">
-          <span>02 / Selected publications</span
-          ><a
+        <div class="line">
+          <h2>Selected publications</h2>
+          <a
             class="out"
             href="https://scholar.google.com/citations?user=yAMlQUMAAAAJ&amp;hl=en"
             >Google Scholar</a
@@ -154,26 +200,17 @@
               With
               <a href="https://infosci.arizona.edu/person/xiao-hu">Xiao Hu</a>
             </p>
-            <p>
-              What does a student need to understand about a design that AI
-              helped produce?
-            </p>
+
             <div class="links">
               <a
                 class="out"
                 href="https://publicera.kb.se/ir/article/view/64273"
                 >Read paper</a
               ><a href="projects/genaicreativelearning.html"
-                >Explore the framework →</a
+                >Walk through the study →</a
               >
             </div>
           </div>
-          <a href="projects/genaicreativelearning.html"
-            ><img
-              loading="lazy"
-              src="assets/img/genai/plan-3d.jpg"
-              alt="Open the illustrated design studio example"
-          /></a>
         </article>
         <article>
           <div class="mono">xArch / 2023</div>
@@ -189,10 +226,7 @@
                 >Susannah Dickinson</a
               >
             </p>
-            <p>
-              How does the designer’s role change when an AI system participates
-              in architectural design?
-            </p>
+
             <div class="links">
               <a
                 class="out"
@@ -206,9 +240,6 @@
         </article>
       </section>
       <section id="about" class="block">
-        <div class="line mono">
-          <span>03 / About me</span><span>Dhaka → Tucson</span>
-        </div>
         <h2>
           I started by learning to design.<br />Now I study how we learn to
           design.
@@ -221,15 +252,14 @@
           <div>
             <p class="lead">
               I grew up in Dhaka and studied architecture in Bangladesh and the
-              United States. In studio, I kept coming back to the space between
+              United States. In studio I kept coming back to the space between
               two drawings. A student hears a critique, returns to their desk
               and changes the design. What persuaded them?
             </p>
             <p>
-              That question brought me to human–computer interaction (HCI) and
-              the learning sciences. Today I study how design students use
-              generative AI, interpret feedback and develop their own standards
-              for creative work.
+              Today my research brings human–computer interaction and the
+              learning sciences into the design studio. I study how students use
+              generative AI and develop their own standards for creative work.
             </p>
             <details id="background">
               <summary>Education and fellowships</summary>
@@ -294,9 +324,7 @@
         </div>
       </section>
       <section id="news" class="block">
-        <div class="line mono">
-          <span>04 / Updates</span><span>Studio notes</span>
-        </div>
+        <h2>Updates</h2>
         <!-- Edit the current note and prepend dated announcements below, newest first. -->
         <div class="note">
           <span class="mono">On my mind</span>
@@ -330,16 +358,69 @@
       </section>
     </main>
     <footer id="contact" class="dark block">
-      <div class="line mono">
-        <span>05 / Contact</span><a href="#top">Back to top ↑</a>
+      <div class="signoff">
+        <svg class="logo" viewBox="0 0 1338 1500" aria-hidden="true">
+          <defs>
+            <clipPath id="foot-clip">
+              <rect
+                class="eye-lid"
+                x="-140"
+                y="-132"
+                width="280"
+                height="264"
+              />
+            </clipPath>
+          </defs>
+          <path class="logo-ink" d="M0 0h1338v1339H393L233 1499V1339H0z" />
+          <path class="logo-paper" d="M32 33h612L32 644zM647 33h657L647 689z" />
+          <g transform="translate(375 695)" clip-path="url(#foot-clip)">
+            <circle class="logo-yellow" r="132" />
+            <g class="eye-v is-on"></g>
+            <g class="eye-v" fill="none" stroke-width="12">
+              <circle class="s-ink" r="97" stroke-width="14" />
+              <path
+                class="s-ink"
+                d="M-43.3 -25.0L47.7 -77.5M0.0 -50.0L91.0 2.5M43.3 -25.0L43.3 80.0M43.3 25.0L-47.7 77.5M0.0 50.0L-91.0 -2.5M-43.3 25.0L-43.3 -80.0"
+              />
+            </g>
+            <g class="eye-v">
+              <circle class="logo-ink" r="105" />
+              <g fill="none" class="s-yellow">
+                <circle r="88" stroke-width="5" />
+                <circle r="40" stroke-width="5" />
+                <path d="M-66 -8A66 66 0 0 1 -52 -41" stroke-width="20" />
+                <path d="M-44 -50A66 66 0 0 1 -22 -62" stroke-width="20" />
+              </g>
+              <circle class="logo-yellow" r="24" />
+            </g>
+            <g class="eye-v">
+              <g fill="none" class="s-ink" stroke-width="6">
+                <path d="M0 -118C30 -74 22 -32 -5 6C-28 42 -22 82 0 118" />
+                <path d="M-46 66L38 -56" />
+              </g>
+              <g class="logo-ink">
+                <circle cx="-46" cy="66" r="8.5" />
+                <circle cx="38" cy="-56" r="8.5" />
+                <circle cx="-5" cy="6" r="7.5" />
+              </g>
+              <g class="logo-yellow s-ink" stroke-width="5">
+                <rect x="-9" y="-131" width="18" height="18" />
+                <rect x="-9" y="113" width="18" height="18" />
+              </g>
+            </g>
+            <g class="eye-v">
+              <text class="logo-ink eye-num" y="42" text-anchor="middle">
+                0.1
+              </text>
+            </g>
+          </g>
+          <g class="logo-yellow">
+            <circle class="logo-dot" cx="759" cy="978" r="27" />
+            <circle class="logo-dot" cx="900" cy="978" r="27" />
+            <circle class="logo-dot" cx="1041" cy="978" r="27" />
+          </g></svg
+        ><a href="#top">Back to top ↑</a>
       </div>
-      <img
-        alt=""
-        width="80"
-        height="80"
-        src="assets/favicon.svg"
-        class="endmark"
-      />
       <h2>Let’s think together<span>.</span></h2>
       <div class="links">
         <a class="out" href="mailto:asifzeshan67@gmail.com">Email me</a

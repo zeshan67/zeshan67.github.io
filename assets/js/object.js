@@ -84,54 +84,121 @@
   const leaves = Array.from({ length: N }, (_, i) => mesh(geo, paper));
   const ball = mesh(new T.SphereGeometry(1, 64, 48), yellow),
     bead = mesh(ball.geometry, chrome);
-  const wire = mesh(new T.TorusGeometry(3.28, 0.022, 10, 180), ink);
-  const rim = mesh(new T.TorusGeometry(3.02, 0.055, 12, 180), chrome);
-  function compose(t, yaw) {
+
+  // Concentric rails have separate radial envelopes. All moving parts stay
+  // inside the inner rail, including while the study changes.
+  const wire = mesh(new T.TorusGeometry(3.88, 0.022, 10, 180), ink);
+  const rim = mesh(new T.TorusGeometry(3.62, 0.055, 12, 180), chrome);
+  const inner = 3.5,
+    gap = 0.075;
+  const axisX = new T.Vector3(),
+    axisY = new T.Vector3(),
+    axisZ = new T.Vector3(),
+    delta = new T.Vector3();
+  // Find the largest uniformly trimmed sheet clear of both spherical
+  // keep-outs. Measure in the sheet's frame, before the viewing rotation.
+  function fitSheet(m, w, h) {
+    const p = m.position;
+    axisX.set(1, 0, 0).applyQuaternion(m.quaternion);
+    axisY.set(0, 1, 0).applyQuaternion(m.quaternion);
+    axisZ.set(0, 0, 1).applyQuaternion(m.quaternion);
+    const X = Math.abs(p.dot(axisX)),
+      Y = Math.abs(p.dot(axisY)),
+      Z = Math.abs(p.dot(axisZ));
+    function blocks(s, k) {
+      delta.subVectors(s.position, p);
+      const x = Math.max(0, Math.abs(delta.dot(axisX)) - w * k);
+      const y = Math.max(0, Math.abs(delta.dot(axisY)) - h * k);
+      const z = Math.max(0, Math.abs(delta.dot(axisZ)) - 0.014);
+      return x * x + y * y + z * z < (s.scale.x + gap) ** 2;
+    }
+    function safe(k) {
+      return (
+        (X + w * k) ** 2 + (Y + h * k) ** 2 + (Z + 0.014) ** 2 <= inner ** 2 &&
+        !blocks(ball, k) &&
+        !blocks(bead, k)
+      );
+    }
+    if (safe(1)) return 1;
+    let lo = 0,
+      hi = 1;
+    for (let i = 0; i < 12; i++) {
+      const mid = (lo + hi) / 2;
+      if (safe(mid)) lo = mid;
+      else hi = mid;
+    }
+    return lo;
+  }
+  let previous;
+  function assemble(t) {
     const b = Math.max(0, 1 - Math.abs(t - 1)),
       c = Math.max(0, t - 1),
       a = 1 - b - c;
+    // Opposite azimuths keep the spheres apart even in transit.
+    const phi = pi * (0.75 - 0.5 * b);
+    function place(s, r, z, size) {
+      s.position.set(r * cos(phi), r * sin(phi), z);
+      s.position.clampLength(0, inner - size);
+      s.scale.setScalar(size);
+    }
+    place(
+      ball,
+      0.26 * a + 2.35 * b + 2.25 * c,
+      1.18 * a + 1.6 * b + 1.65 * c,
+      1.06 - 0.29 * b - 0.4 * c,
+    );
+    place(bead, -2.6, 1.55, 0.48 + 0.24 * b);
+    // Fold each family away before deploying a different set of planes.
+    // Within each family leaves occupy radial sectors or parallel slices.
+    const family = Math.round(t),
+      fold = Math.cos(pi * (t - family)) ** 2;
     leaves.forEach((m, i) => {
       const u = i / N,
         theta = 2 * pi * u,
-        q = u * 2 - 1;
-      const r = 2.06 + 0.18 * sin(theta * 3);
-      m.position.set(
-        a * r * cos(theta) + b * (q * 2.25) + c * 1.6 * sin(theta),
-        a * r * sin(theta) + b * 1.36 * sin(theta) + c * q * 2.27,
-        a * 0.72 * sin(2 * theta) + b * 1.2 * cos(theta) + c * 1.6 * cos(theta),
-      );
-      m.rotation.set(
-        ((a + b) * pi) / 2 + c * 0.22,
-        b * 0.6 * cos(theta) + a * (theta + pi * 0.21) + c * (theta * 1.5),
-        a * theta + b * (pi / 2 - 0.75 * cos(theta)) + c * 0.14,
-        "ZXY",
-      );
-      m.scale.set(
-        2.65 + b * 0.6 + c * 0.95,
-        1.65 + 0.4 * cos(2 * theta) + b * 0.64,
-        0.028,
-      );
-      m.material = b > 0.5 && i >= 50 ? ink : paper;
+        q = 2 * u - 1;
+      let w, h;
+      if (family === 0) {
+        const r = 2.06 + 0.18 * sin(3 * theta);
+        m.position.set(r * cos(theta), r * sin(theta), 0.72 * sin(2 * theta));
+        m.rotation.set(pi / 2, theta + 0.21 * pi, theta, "ZXY");
+        w = 1.325;
+        h = 0.825 + 0.2 * cos(2 * theta);
+      } else if (family === 1) {
+        m.position.set(q * 2.35, 1.36 * sin(theta), 1.2 * cos(theta));
+        m.rotation.set(pi / 2, 0.6 * cos(theta), pi / 2, "ZXY");
+        w = 1.625;
+        h = 1.145;
+      } else {
+        m.position.set(1.45 * sin(theta), q * 2.25, 1.45 * cos(theta));
+        m.rotation.set(pi / 2, theta * 1.5, 0, "ZXY");
+        w = 1.8;
+        h = 0.825;
+      }
+      const radialLimit =
+        family === 0
+          ? (Math.hypot(m.position.x, m.position.y) - 0.56) /
+            (Math.abs(cos(theta + 0.21 * pi)) * w +
+              Math.abs(sin(theta + 0.21 * pi)) * h)
+          : 1;
+      const k = Math.min(radialLimit, fitSheet(m, w, h)) * fold;
+      m.visible = k > 0.003;
+      m.scale.set(2 * w * k, 2 * h * k, 0.028);
+      m.material = family === 1 && i >= N / 2 ? ink : paper;
     });
-    ball.position.set(
-      -0.18 * a + 1.85 * b - 1.6 * c,
-      0.18 * a + 1.87 * b + 1.65 * c,
-      1.18 + 1.3 * b + 1.52 * c,
-    );
-    ball.scale.setScalar(1.06 - 0.29 * b - 0.4 * c);
-    bead.position.set(
-      2.32 * a - 2 * b + 1.5 * c,
-      -1.84 * a - 1.6 * b - 1.94 * c,
-      2.1,
-    );
-    bead.scale.setScalar(0.48 + 0.24 * b);
     wire.rotation.set(1.22, 0.16, -0.58 + t * 0.8, "ZXY");
-    wire.scale.setScalar(1.18);
     rim.rotation.set(1.03, -0.24, 0.87 + t * 0.7, "ZXY");
-    rim.scale.setScalar(1.18);
+  }
+  function compose(t, yaw) {
+    if (t !== previous) {
+      assemble(t);
+      previous = t;
+    }
+    const b = Math.max(0, 1 - Math.abs(t - 1)),
+      a = Math.max(0, 1 - t),
+      c = Math.max(0, t - 1);
     sculpture.rotation.set(
-      0.42 * a - 0.27 * b,
-      yaw + 0.22 * a,
+      0.42 * a - 0.27 * b + 0.48 * c,
+      yaw + tilt + 0.22 * a,
       0.29 * a + 0.6 * b - 0.26 * c,
       "ZYX",
     );
@@ -155,6 +222,7 @@
     camera.updateProjectionMatrix();
     compose(current, angle);
   }
+  let tilt = 0;
   let current = 0,
     angle = 0,
     frame = 0;
@@ -175,13 +243,33 @@
     }
     frame = requestAnimationFrame(step);
   }
-  let x;
+  let x, hoverFrame;
+  function hover(value) {
+    cancelAnimationFrame(hoverFrame);
+    function ease() {
+      tilt += (value - tilt) * 0.18;
+      if (Math.abs(value - tilt) > 0.001)
+        hoverFrame = requestAnimationFrame(ease);
+      else tilt = value;
+      compose(current, angle);
+    }
+    hoverFrame = requestAnimationFrame(ease);
+  }
+  canvas.onpointerleave = () => hover(0);
+
   canvas.onpointerdown = (e) => {
     x = e.clientX;
     canvas.setPointerCapture(e.pointerId);
   };
   canvas.onpointermove = (e) => {
-    if (!canvas.hasPointerCapture(e.pointerId)) return;
+    if (!canvas.hasPointerCapture(e.pointerId)) {
+      if (
+        e.pointerType === "mouse" &&
+        !matchMedia("(prefers-reduced-motion:reduce)").matches
+      )
+        hover((e.offsetX / canvas.clientWidth - 0.5) * 0.27);
+      return;
+    }
     cancelAnimationFrame(frame);
     current = window.study;
     angle += ((e.clientX - x) * 5) / canvas.clientWidth;
