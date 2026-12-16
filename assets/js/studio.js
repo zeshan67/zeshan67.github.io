@@ -366,9 +366,9 @@ function start(focus = true) {
   play.hidden = false;
   draw(
     1,
-    `<h2>Which would you <em>keep?</em></h2>
- <p class="lead">Imagine you need a quiet place to read on a busy campus. Select A or B to try a short design critique.</p>
- <div class="plates">${designs.map((title, i) => `<button>${gallery(i)}<span><strong>${i ? "B" : "A"}</strong>${title}</span></button>`).join("")}</div>`,
+    `<h2 id="gallery-prompt">Which would you <em>keep?</em></h2>
+ <p class="lead">You need a quiet place to read on campus. <b>Pick A or B</b> to start the critique.</p>
+ <div class="plates" role="group" aria-labelledby="gallery-prompt">${designs.map((title, i) => `<button aria-label="Pick ${i ? "B" : "A"}, ${title}">${gallery(i)}<span><strong><b class="pick">Pick </b>${i ? "B" : "A"}</strong>${title}</span></button>`).join("")}</div>`,
     focus,
   );
   round.querySelectorAll("button").forEach((btn, i) => {

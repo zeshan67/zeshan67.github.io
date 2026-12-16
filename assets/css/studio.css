@@ -1864,21 +1864,6 @@ footer h2 {
     padding-block: 10px;
   }
 }
-@media (max-width: 760px) and (max-height: 789px) {
-  #research .plates {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-  #research #play .plates button span {
-    font-size: clamp(13px, 3.65vw, 17px);
-    letter-spacing: -0.015em;
-    padding: 10px 0;
-    gap: 0.35em;
-  }
-  #research #play .plates .gallery-model {
-    max-height: 25svh;
-  }
-}
 @media (max-width: 599px) and (max-height: 600px) {
   #research #round > h2 {
     font-size: 8.45vw;
@@ -1888,5 +1873,155 @@ footer h2 {
   }
   #research #questions details {
     padding-block: 9px;
+  }
+}
+
+/* Keep the reading brief, action and two choices together. */
+.plates .pick {
+  display: none;
+}
+#gallery-prompt + .lead b {
+  font-weight: 650;
+  color: var(--sun);
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  #research #play .plates {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  #research #play .plates button {
+    display: grid;
+    grid-template-columns: 53% 1fr;
+    align-items: center;
+    border-top: var(--rule);
+    min-width: 0;
+    padding: clamp(5px, 1.15svh, 14px) 0;
+    gap: 3%;
+    color: var(--paper);
+  }
+  #research #play .plates button:last-child {
+    border-bottom: var(--rule);
+  }
+  #research #play .plates .gallery-model {
+    width: 100%;
+    max-height: clamp(94px, 17svh, 185px);
+  }
+  #research #play .plates button span {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 10px;
+    border: none;
+    padding: 0;
+    font-size: clamp(15px, 4.4vw, 21px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  #research #play .plates button strong {
+    display: block;
+    border: 1px solid var(--sun);
+    color: var(--sun);
+    background: transparent;
+    padding: 10px 20px;
+    border-radius: 40px;
+    font-size: 16px;
+    line-height: 1.25;
+    letter-spacing: 0;
+  }
+  .plates .pick {
+    display: inline;
+    font-weight: inherit;
+  }
+  #research #play .plates button:is(:focus-visible, :active) strong {
+    background: var(--sun);
+    color: var(--ink);
+  }
+  #play #gallery-prompt + .lead {
+    max-width: 33em;
+  }
+  #research #play[data-step="1"] + #questions {
+    margin-top: clamp(18px, 4svh, 44px);
+  }
+}
+/* Share one control row under the sculpture, leaving more space for the canvas. */
+@media (max-width: 599px), (max-width: 760px) and (min-height: 601px) {
+  .hero {
+    grid-template-rows: auto auto auto 1fr auto auto;
+    padding-top: clamp(10px, 1.65svh, 18px);
+  }
+  .hero .intro {
+    display: contents;
+  }
+  .hero .cta {
+    grid-row: 5;
+    justify-self: start;
+    align-self: center;
+    margin: 3px 0 10px;
+    position: relative;
+    z-index: 1;
+    font-size: 13px;
+    gap: 10px;
+    padding: 9px 12px;
+  }
+  .hero figure {
+    grid-row: 4;
+    max-height: none;
+    min-height: 145px;
+  }
+  .hero .viewport {
+    inset: -2.5% -5% -3.5%;
+  }
+  .hero figcaption {
+    bottom: -43px;
+    left: auto;
+    right: 0;
+    height: 40px;
+    gap: 10px;
+    font-size: 12px;
+  }
+  .hero #reset {
+    min-height: 40px;
+  }
+  .hero .intro p {
+    margin: 0;
+  }
+  .hero .studies button {
+    min-height: clamp(52px, 7.5svh, 70px);
+  }
+}
+@media (max-width: 355px) {
+  .hero figcaption {
+    font-size: 11px;
+    gap: 6px;
+  }
+  .hero .cta {
+    font-size: 12px;
+    padding-inline: 9px;
+  }
+  #research #play .plates button span {
+    font-size: 14px;
+  }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  #research #play .plates button {
+    padding-block: 6px;
+  }
+  #research #play .plates .gallery-model {
+    max-height: clamp(86px, 15svh, 110px);
+  }
+  #research #play[data-step="1"] + #questions {
+    margin-top: 16px;
+  }
+}
+@media (max-width: 599px) and (max-height: 600px) {
+  #research {
+    padding-block: 14px;
+  }
+  #research #play > .progress {
+    height: 26px;
+  }
+  #research .split {
+    row-gap: 10px;
   }
 }
