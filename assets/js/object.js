@@ -59,7 +59,9 @@
     sculpture.add(m);
     return m;
   }
-  const N = 100,
+  const N = 68,
+    thickness = 0.024,
+    sheetGap = 0.041,
     pi = Math.PI,
     { sin, cos } = Math;
   // Occlusion increases toward the center of the binding.
@@ -109,12 +111,13 @@
       delta.subVectors(s.position, p);
       const x = Math.max(0, Math.abs(delta.dot(axisX)) - w * k);
       const y = Math.max(0, Math.abs(delta.dot(axisY)) - h * k);
-      const z = Math.max(0, Math.abs(delta.dot(axisZ)) - 0.014);
+      const z = Math.max(0, Math.abs(delta.dot(axisZ)) - thickness / 2);
       return x * x + y * y + z * z < (s.scale.x + gap) ** 2;
     }
     function safe(k) {
       return (
-        (X + w * k) ** 2 + (Y + h * k) ** 2 + (Z + 0.014) ** 2 <= inner ** 2 &&
+        (X + w * k) ** 2 + (Y + h * k) ** 2 + (Z + thickness / 2) ** 2 <=
+          inner ** 2 &&
         !blocks(ball, k) &&
         !blocks(bead, k)
       );
@@ -129,6 +132,12 @@
     }
     return lo;
   }
+  // A sheet and half the air gap on each side must fit inside its
+  // angular sector. Parallel families reserve the same gap along their stack.
+  const minRadius =
+    (thickness * Math.cos(pi / N) + sheetGap) / (2 * Math.sin(pi / N));
+  const pitchX = Math.max(4.7 / N, thickness + sheetGap);
+  const pitchY = Math.max(4.5 / N, thickness + sheetGap);
   let previous;
   function assemble(t) {
     const b = Math.max(0, 1 - Math.abs(t - 1)),
@@ -150,39 +159,55 @@
     place(bead, -2.6, 1.55, 0.48 + 0.24 * b);
     // Fold each family away before deploying a different set of planes.
     // Within each family leaves occupy radial sectors or parallel slices.
-    const family = Math.round(t),
-      fold = Math.cos(pi * (t - family)) ** 2;
+    const family = Math.round(t);
     leaves.forEach((m, i) => {
       const u = i / N,
-        theta = 2 * pi * u,
-        q = 2 * u - 1;
+        theta = 2 * pi * u;
       let w, h;
       if (family === 0) {
         const r = 2.06 + 0.18 * sin(3 * theta);
         m.position.set(r * cos(theta), r * sin(theta), 0.72 * sin(2 * theta));
-        m.rotation.set(pi / 2, theta + 0.21 * pi, theta, "ZXY");
+        m.rotation.set(pi / 2, 0, theta, "ZXY");
+        m.rotateZ(theta + 0.21 * pi);
         w = 1.325;
         h = 0.825 + 0.2 * cos(2 * theta);
       } else if (family === 1) {
-        m.position.set(q * 2.35, 1.36 * sin(theta), 1.2 * cos(theta));
-        m.rotation.set(pi / 2, 0.6 * cos(theta), pi / 2, "ZXY");
+        m.position.set(
+          (i - (N - 1) / 2) * pitchX,
+          1.36 * sin(theta),
+          1.2 * cos(theta),
+        );
+        m.rotation.set(pi / 2, 0, pi / 2, "ZXY");
+        m.rotateZ(0.6 * cos(theta));
         w = 1.625;
         h = 1.145;
       } else {
-        m.position.set(1.45 * sin(theta), q * 2.25, 1.45 * cos(theta));
-        m.rotation.set(pi / 2, theta * 1.5, 0, "ZXY");
+        m.position.set(
+          1.45 * sin(theta),
+          (i - (N - 1) / 2) * pitchY,
+          1.45 * cos(theta),
+        );
+        m.rotation.set(pi / 2, 0, 0, "ZXY");
+        m.rotateZ(theta * 1.5);
         w = 1.8;
         h = 0.825;
       }
       const radialLimit =
         family === 0
-          ? (Math.hypot(m.position.x, m.position.y) - 0.56) /
+          ? (Math.hypot(m.position.x, m.position.y) - minRadius) /
             (Math.abs(cos(theta + 0.21 * pi)) * w +
               Math.abs(sin(theta + 0.21 * pi)) * h)
           : 1;
+      // A travelling fold closes all sectors before changing axes.
+      const phase = Math.abs(t - family) * 2;
+      const wave = 0.5 + 0.5 * cos(theta + family * pi);
+      const fold =
+        Math.cos(
+          (pi / 2) * Math.min(1, Math.max(0, (phase - 0.22 * wave) / 0.78)),
+        ) ** 2;
       const k = Math.min(radialLimit, fitSheet(m, w, h)) * fold;
       m.visible = k > 0.003;
-      m.scale.set(2 * w * k, 2 * h * k, 0.028);
+      m.scale.set(2 * w * k, 2 * h * k, thickness);
       m.material = family === 1 && i >= N / 2 ? ink : paper;
     });
     wire.rotation.set(1.22, 0.16, -0.58 + t * 0.8, "ZXY");
@@ -198,7 +223,7 @@
       c = Math.max(0, t - 1);
     sculpture.rotation.set(
       0.42 * a - 0.27 * b + 0.48 * c,
-      yaw + tilt + 0.22 * a,
+      yaw + tilt + 0.22 * a + 0.54 * b,
       0.29 * a + 0.6 * b - 0.26 * c,
       "ZYX",
     );

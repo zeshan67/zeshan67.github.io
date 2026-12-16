@@ -5,13 +5,13 @@ const buttons = [...studies.children];
 const data = [
   [
     "Creative<br>Learning",
-    "I study how people learn to design, how they judge their own work, and what changes when AI enters the design studio.",
+    "I study how generative AI changes the way students learn to design, from the first sketch to the choices they make after a critique.",
     "Iteration",
     "A twisting ring of paper fins with a yellow sphere and two slender orbits.",
   ],
   [
     "Human–AI<br>Interaction",
-    "Who gets to steer a design when a student and an AI tool take turns proposing ideas?",
+    "Who gets to steer a design when a student and a generative AI tool take turns proposing ideas?",
     "Negotiation",
     "Light and dark leaves meet in a wave.",
   ],
@@ -105,118 +105,97 @@ function logoEye(svg) {
   gsap.delayedCall(1.6, blink);
 }
 document.querySelectorAll(".logo").forEach(logoEye);
-// Common axonometric projection keeps columns, slab edges and screens registered.
+// Nested section cuts. Draw from the far end of the study toward the viewer.
+// The solid ink band between contours masks the hidden portions of later ribs.
 function pavilion(open) {
-  const id = open ? "east" : "west",
-    paper = "#f4efdf",
-    ink = "#22241f",
-    hatch = "url(#" + id + ")";
-  const pt = (x, y, z) => [86 + x + y, 209 + x * 0.2 - y * 0.49 - z];
-  const polygon = (points, fill = paper) =>
-    '<polygon points="' + points.join(" ") + '" fill="' + fill + '"/>';
-  function block(x, y, z, w, d, h, top = paper, front = paper, side = hatch) {
-    const a = pt(x, y, z),
-      b = pt(x + w, y, z),
-      c = pt(x + w, y + d, z),
-      A = pt(x, y, z + h),
-      B = pt(x + w, y, z + h),
-      C = pt(x + w, y + d, z + h),
-      D = pt(x, y + d, z + h);
-    return (
-      polygon([a, b, B, A], front) +
-      polygon([b, c, C, B], side) +
-      polygon([A, B, C, D], top)
-    );
-  }
-  let drawing =
-    '<defs><pattern id="' +
-    id +
-    '" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><rect width="3" height="3" fill="#dcd6c6"/><path stroke="' +
-    ink +
-    '" stroke-width=".85" d="M0 0V3"/></pattern></defs>';
-  drawing += '<circle class="sun" cx="415" cy="96" r="64" fill="#ffda00"/>';
-  // A branching pen drawing on the rear plane.
-  let twigs = "";
-  function tree(x, y, length, a, n) {
-    const X = x + length * Math.sin(a),
-      Y = y - length * Math.cos(a);
-    twigs +=
-      "M" +
-      x.toFixed(1) +
-      " " +
-      y.toFixed(1) +
-      "L" +
-      X.toFixed(1) +
-      " " +
-      Y.toFixed(1);
-    if (n > 0) {
-      tree(X, Y, length * 0.73, a - 0.39, n - 1);
-      tree(X, Y, length * 0.77, a + 0.45, n - 1);
+  const id = open ? "unfurl" : "coil";
+  const { cos, sin, PI } = Math;
+  const ink = "#191916",
+    paper = "#f6f2df",
+    sun = "#ffda00";
+  let out = `<defs>
+ <pattern id="${id}" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(65)">
+ <path d="M0 0V4" stroke="${paper}" stroke-width="1.2"/></pattern></defs>
+ <g class="sun"><circle cx="${open ? 165 : 386}" cy="103" r="74" fill="${sun}"/></g>
+ <ellipse cx="277" cy="251" rx="218" ry="19" fill="url(#${id})" opacity=".46"/>
+ <g class="ribs" stroke-linejoin="round">`;
+  for (let i = 0; i < 43; i++) {
+    const u = i / 42,
+      theta = PI * u;
+    const x = open ? 105 + 348 * u : 345 - 155 * u + 37 * sin(2 * theta);
+    let y = open
+      ? 159 - 43 * sin(2 * theta - 0.4)
+      : 143 + 27 * u - 20 * sin(theta);
+    const a = open ? 0.65 * cos(theta + 0.55) : 1.52 * (1 - u) - 0.12;
+    const w = open ? 49 + 27 * sin(theta) : 72 + 21 * u,
+      h = open ? 66 + 19 * cos(2 * theta) : 83 + 7 * cos(theta);
+    if (open) y = Math.min(y, 260 + w * sin(a) - h * cos(a));
+    // A closed perimeter and a folded, open section use the same local axes.
+    function pt(dx, dy) {
+      return [
+        (x + dx * cos(a) - dy * sin(a)).toFixed(2),
+        (y + dx * sin(a) + dy * cos(a)).toFixed(2),
+      ].join(" ");
     }
+    function contour(d) {
+      const X = w - d,
+        Y = h - d;
+      return open
+        ? "M" +
+            pt(-X, Y) +
+            "L" +
+            pt(-X, -Y) +
+            "L" +
+            pt(X, -Y) +
+            "L" +
+            pt(X, -Y * 0.27)
+        : "M" +
+            pt(-X, Y) +
+            " L" +
+            pt(-X, -Y) +
+            " L" +
+            pt(X, -Y) +
+            " L" +
+            pt(X, Y) +
+            "Z";
+    }
+    let band = open
+      ? contour(0) +
+        " L" +
+        pt(w - 13, -(h - 13) * 0.27) +
+        " L" +
+        pt(w - 13, -h + 13) +
+        " L" +
+        pt(-w + 13, -h + 13) +
+        " L" +
+        pt(-w + 13, h - 13) +
+        "Z"
+      : contour(0) + contour(15);
+    out +=
+      '<path d="' +
+      band +
+      '" fill-rule="evenodd" fill="' +
+      ink +
+      '" stroke="' +
+      (i === 42 ? sun : paper) +
+      '" stroke-width="' +
+      (i === 42 ? 2.6 : 1.12) +
+      '"/>';
   }
-  tree(449, 189, 47, -0.07, 7);
-  drawing +=
-    '<g class="tree" stroke="' +
-    ink +
-    '" fill="none"><path opacity=".8" stroke-width=".95" d="' +
-    twigs +
-    '"/><path stroke-width="2.2" d="M449 189L446 142L431 111M446 142L459 108"/></g>';
-  drawing +=
-    '<g stroke="' +
-    ink +
-    '" stroke-linejoin="round" stroke-width="1.35"><path d="M25 221L395 295M247 300L531 161" stroke-width=".6" opacity=".55"/>';
-  drawing += polygon(
-    [pt(0, 0, -7), pt(260, 0, -7), pt(260, 110, -7), [526, 216], [411, 280]],
-    hatch,
-  );
-  drawing += block(0, 0, -7, 260, 110, 7);
-  drawing += polygon(
-    [
-      pt(12, 99, 0),
-      pt(240, 99, 0),
-      pt(259, 57, 0),
-      pt(259, 17, 0),
-      pt(60, 17, 0),
-    ],
-    "#d2cdbc",
-  );
-  if (!open) {
-    drawing += block(10, 92, 0, 231, 7, 106, paper, hatch);
-    drawing += block(10, 14, 0, 7, 78, 106, paper, paper, "#cac3b3");
-  } else {
-    for (const x of [16, 129, 237]) drawing += block(x, 93, 0, 4, 4, 106);
-  }
-  drawing +=
-    block(56, 44, 0, 8, 21, 15) +
-    block(158, 44, 0, 8, 21, 15) +
-    block(47, 42, 15, 128, 25, 4, "#ffda00");
-  // Reader, drawn at the same scale as the standing figure.
-  drawing +=
-    '<g transform="translate(244 211) scale(1.15)" fill="' +
+  // Same 1.7-m figure and ground line on each plate.
+  out +=
+    '</g><path d="M44 260H516" stroke="' +
     paper +
-    '" stroke-width="1.55"><path d="M-5 -33Q-2 -38 4 -34L9 -24L16 -27L18 -24L8 -19L4 -21L4 -16L19 -15L22 -2L26 1L18 1L14 -10L-2 -10Q-9 -10 -7 -19Z"/><path d="M-3 -36L-4 -41Q-3 -47 3 -45L6 -42L6 -37L2 -35L2 -33Z"/><path d="M13 -26L10 -32L16 -30L24 -34L21 -26L16 -24Z"/></g>';
-  if (open) {
-    for (const x of [16, 237]) drawing += block(x, 12, 0, 4, 4, 106);
-  } else {
-    for (let y = 88; y >= 12; y -= 8) drawing += block(234, y, 0, 7, 3, 106);
-    drawing += block(10, 12, 0, 51, 6, 106);
-    for (let x = 15; x < 59; x += 5)
-      drawing += '<path stroke-width=".7" d="M' + pt(x, 12, 0) + 'v-106"/>';
-  }
-  drawing += block(5, 8, 106, 242, 96, open ? 5 : 10, paper, paper, hatch);
-  for (let x = 35; x < 240; x += 30)
-    drawing +=
-      '<path stroke-width=".55" d="M' +
-      pt(x, 8, open ? 111 : 116) +
-      'l96 -47.04"/>';
-  drawing += "</g>";
-  drawing +=
-    '<g class="visitor" stroke="' +
+    '" stroke-opacity=".48" stroke-width=".85"/>';
+  out +=
+    '<g class="visitor"><g transform="translate(' +
+    (open ? 166 : 188) +
+    ' 259) scale(.91)" fill="' +
     ink +
-    '" stroke-width="1.55" stroke-linejoin="round" fill="' +
-    paper +
-    '"><g transform="translate(396 256)"><path d="M-6 0H-21L-19 -3L-13 -5L-7 -28L-8 -38H6L7 -22L14 -3L13 1L4 1L4 -2L7 -4L-2 -24Z"/><path d="M-5 -57L-3 -60H2L3 -56Q10 -53 9 -39L8 -30L4 -29L3 -35L-8 -36L-9 -47Z"/><path d="M-3 -58L-4 -61L-8 -62L-7 -68Q-5 -74 2 -71Q7 -68 2 -61L2 -57Z"/><path d="M-3 -51L-9 -41L-16 -43L-17 -40L-7 -36L1 -46M5 -51L5 -39" fill="none"/></g></g>';
-  return drawing;
+    '" stroke="' +
+    sun +
+    '" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M-3 -58L-3 -61Q-7 -64 -5 -70Q0 -75 5 -70L6 -66L7 -64L5 -63L5 -60L2 -60L3 -57L8 -54L9 -38L7 -30L5 -29L4 -19L6 -4L11 -1L11 0L1 0L-2 -25L-6 -4L-3 -1L-3 0L-12 0L-9 -18L-8 -31L-10 -36L-8 -53Z"/><path d="M-4 -49L-5 -32L-7 -29M4 -49L4 -33L5 -29M-7 -32L4 -32"/></g></g>';
+  return out;
 }
 const choices = document.querySelector(".choices");
 choices.hidden = false;
@@ -241,8 +220,8 @@ choices.hidden = false;
       b.setAttribute("aria-pressed", String(button === b)),
     );
     const critique = i
-      ? "“The reader is in full view of the crowd. Could you screen part of the bench?”"
-      : "“The wall blocks the view of the trees. Could you open one end of the court?”";
+      ? "“The reader is in full view of passersby. Where could the form fold inward to give them privacy?”"
+      : "“The curve shelters the reader but closes off the view. Where could you pull it apart to let the eye travel?”";
     const response = document.querySelector("#response");
     response.innerHTML =
       "<blockquote>" +
