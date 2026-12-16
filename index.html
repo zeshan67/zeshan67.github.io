@@ -97,8 +97,8 @@
           </div>
           <h1 aria-live="polite">Creative<br />Learning<span>.</span></h1>
           <p>
-            I study how generative AI changes the way students learn to design,
-            from the first sketch to the choices they make after a critique.
+            I study how students use generative AI in design studios and how
+            they learn to judge which ideas are worth developing.
           </p>
           <a class="cta" href="#research"
             >Explore research <i class="arrow"></i
@@ -117,6 +117,20 @@
               tabindex="0"
             ></canvas>
             <svg class="orbit" viewBox="0 0 500 500" aria-hidden="true">
+              <defs>
+                <radialGradient id="gold" cx=".32" cy=".22" r=".8">
+                  <stop stop-color="#fff9ce" />
+                  <stop offset=".25" stop-color="#ffe20a" />
+                  <stop offset=".62" stop-color="#efbe00" />
+                  <stop offset="1" stop-color="#855e00" />
+                </radialGradient>
+                <linearGradient id="silver" x2="0" y2="1">
+                  <stop stop-color="#383734" />
+                  <stop offset=".4" stop-color="white" />
+                  <stop offset=".55" stop-color="#262626" />
+                  <stop offset="1" stop-color="#ccc" />
+                </linearGradient>
+              </defs>
               <g id="terms"></g>
             </svg>
           </div>
@@ -126,16 +140,89 @@
           </figcaption>
         </figure>
         <div class="studies" hidden aria-label="Sculpture studies" role="group">
-          <button aria-pressed="true">Creative learning</button>
-          <button aria-pressed="false">Human–AI interaction</button>
-          <button aria-pressed="false">Design judgement</button>
+          <button aria-pressed="true">
+            <svg viewBox="0 0 64 54" aria-hidden="true">
+              <g>
+                <g transform="rotate(-20 32 27)">
+                  <ellipse
+                    cx="32"
+                    cy="27"
+                    rx="30"
+                    ry="10"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.15"
+                  />
+                  <circle class="core" cx="32" cy="27" r="13" />
+                  <path
+                    d="M2 27a30 10 0 0 0 60 0"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.15"
+                  />
+                  <circle class="moon" cx="55.4" cy="20.7" r="4.3" />
+                </g>
+              </g></svg
+            ><span>Creative learning</span>
+          </button>
+          <button aria-pressed="false">
+            <svg viewBox="0 0 64 54" aria-hidden="true">
+              <g>
+                <g transform="rotate(38 32 27)">
+                  <ellipse
+                    cx="32"
+                    cy="27"
+                    rx="30"
+                    ry="10"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.15"
+                  />
+                  <circle class="core" cx="32" cy="27" r="13" />
+                  <path
+                    d="M2 27a30 10 0 0 0 60 0"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.15"
+                  />
+                  <circle class="moon" cx="55.4" cy="20.7" r="4.3" />
+                </g>
+              </g></svg
+            ><span>Human–AI interaction</span>
+          </button>
+          <button aria-pressed="false">
+            <svg viewBox="0 0 64 54" aria-hidden="true">
+              <g>
+                <g transform="rotate(-53 32 27)">
+                  <ellipse
+                    cx="32"
+                    cy="27"
+                    rx="30"
+                    ry="10"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.15"
+                  />
+                  <circle class="core" cx="32" cy="27" r="13" />
+                  <path
+                    d="M2 27a30 10 0 0 0 60 0"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.15"
+                  />
+                  <circle class="moon" cx="55.4" cy="20.7" r="4.3" />
+                </g>
+              </g></svg
+            ><span>Design judgement</span>
+          </button>
         </div>
       </section>
       <section class="block dark" id="research">
         <div id="play" hidden>
           <div class="progress">
             <div class="steps" aria-hidden="true"><i></i><i></i><i></i></div>
-            <button id="replay" hidden>Start over ↺</button>
+            <span class="ab">A/B exercise</span
+            ><button id="replay" hidden>Start over ↺</button>
           </div>
           <div id="round"></div>
         </div>
@@ -148,22 +235,22 @@
             <details>
               <summary>Creative learning</summary>
               <p>
-                When students build another version of an idea, what do they
-                learn that they missed in the first sketch?
+                What do students learn by making and comparing two versions of a
+                design?
               </p>
             </details>
             <details>
               <summary>Human–AI interaction</summary>
               <p>
-                Does knowing that generative AI wrote a critique change which
-                suggestions students act on?
+                How does knowing that a suggestion came from AI affect a
+                student’s decision to use it?
               </p>
             </details>
             <details>
               <summary>Design judgement</summary>
               <p>
-                How do students decide which qualities of a design to protect
-                and which to give up when they revise it?
+                How do students decide what to keep and what to change when they
+                revise a design?
               </p>
             </details>
           </div>
@@ -238,14 +325,20 @@
           <div>
             <p class="lead">
               I grew up in Dhaka and studied architecture in Bangladesh and the
-              United States. In studio I kept coming back to the space between
-              two drawings. A student hears a critique, returns to their desk
-              and changes the design. What persuaded them?
+              United States. My research focuses on how students learn to design
+              when they can use generative AI to develop ideas and get feedback
+              on their work.
             </p>
             <p>
-              Today my research brings human–computer interaction and the
-              learning sciences into the design studio. I study how students use
-              generative AI and develop their own standards for creative work.
+              In a design studio, students present work in progress, discuss it
+              with classmates and instructors, and revise it. I study what
+              students do with advice from AI during that process. Which
+              suggestions do they question? How do they explain the changes they
+              decide to make?
+            </p>
+            <p>
+              I draw on human–computer interaction (HCI) and the learning
+              sciences to investigate these questions.
             </p>
             <details id="background">
               <summary>Education and fellowships</summary>
@@ -315,14 +408,14 @@
         <div class="note">
           <span class="mono">On my mind</span>
           <h3 id="thinking">
-            What if everyone brings a different prompt to studio and still ends
-            up with the same idea?
+            Why do students sometimes arrive at similar designs even when they
+            give AI different prompts?
           </h3>
         </div>
         <div class="note">
           <time datetime="2026-05-16">16 May 2026 · Dhaka</time>
           <div>
-            Hosted the “Stories on Three Wheels” exhibition and award ceremony
+            I hosted the “Stories on Three Wheels” exhibition and award ceremony
             with Claymire.<br /><a
               class="out"
               href="https://www.claymire.site/past-competition/stories-on-three-wheels/competition-entries"
@@ -333,7 +426,7 @@
         <div class="note">
           <time datetime="2026-04-08">8–11 April 2026 · Atlanta</time>
           <div>
-            Received the Best Poster Award at the ARCC-EAAE International
+            I received the Best Poster Award at the ARCC-EAAE International
             Conference.<br /><a
               class="out"
               href="https://www.arcc-arch.org/meet-the-arcc-2026-awards-recipients/"
@@ -407,7 +500,7 @@
           </g></svg
         ><a href="#top">Back to top ↑</a>
       </div>
-      <h2>Let’s think together<span>.</span></h2>
+      <h2>Get in touch<span>.</span></h2>
       <div class="links">
         <a class="out" href="mailto:asifzeshan67@gmail.com">Email me</a
         ><a

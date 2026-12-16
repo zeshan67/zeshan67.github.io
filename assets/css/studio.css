@@ -63,8 +63,7 @@ nav,
 .brand,
 .contact,
 .cta,
-figcaption,
-.studies button {
+figcaption {
   display: flex;
   align-items: center;
 }
@@ -221,32 +220,6 @@ figcaption {
   gap: 3vw;
   padding-bottom: 2vw;
 }
-.studies button {
-  gap: 1.2vw;
-  position: relative;
-  border-top: var(--rule);
-  padding: 1.35vw 0;
-  text-align: left;
-  font-size: clamp(16px, 1.5vw, 30px);
-  letter-spacing: -0.035em;
-  font-weight: 550;
-}
-.studies button:after {
-  content: "↗";
-  margin-left: auto;
-  font: 21px Arial;
-}
-.studies button[aria-pressed="true"]:before {
-  content: "";
-  position: absolute;
-  top: -2px;
-  width: 100%;
-  height: 4px;
-  background: var(--ink);
-}
-.studies button[aria-pressed="true"] small {
-  background: var(--sun);
-}
 small {
   padding: 4px 6px;
 }
@@ -261,7 +234,6 @@ h1 {
   line-height: 0.92;
 }
 .arrow,
-.studies button:after,
 .out:after {
   content: "";
   display: inline-block;
@@ -448,12 +420,6 @@ footer h2 {
   .mono {
     font-size: 11px;
   }
-  .studies button:after {
-    display: none;
-  }
-  .studies button {
-    padding: 18px 0;
-  }
   article,
   .note {
     grid-template-columns: 1fr 2.4fr;
@@ -528,12 +494,6 @@ footer h2 {
   .studies {
     padding-bottom: 20px;
     gap: 2vw;
-  }
-  .studies button {
-    display: block;
-    font-size: clamp(13px, 3.7vw, 18px);
-    line-height: 1.12;
-    align-content: start;
   }
   small {
     display: block;
@@ -666,9 +626,6 @@ figcaption {
   min-height: 40px;
   padding: 0 6px;
 }
-.studies button[aria-pressed="true"]:before {
-  background: var(--sun);
-}
 #research h2,
 #news h2,
 .line h2 {
@@ -721,9 +678,6 @@ article .links a {
   article {
     grid-template-columns: 1fr;
     gap: 12px;
-  }
-  .studies button {
-    min-height: 65px;
   }
   #research .split {
     margin-top: 32px;
@@ -783,41 +737,6 @@ h2 em {
 }
 #terms {
   transform-origin: 0 0;
-}
-.studies {
-  gap: 1.4vw;
-}
-.studies button {
-  padding: 1.35vw 1.6vw;
-  justify-content: center;
-  background: #ebeae4;
-  border: 0;
-  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
-}
-.studies button[aria-pressed="true"] {
-  background: var(--sun);
-}
-.studies button[aria-pressed="true"]:before {
-  display: none;
-}
-.studies button:after {
-  display: block;
-  mask: none;
-  position: absolute;
-  right: 0;
-  top: 0;
-  height: 20px;
-  width: 20px;
-  background: #0002;
-  box-shadow: -2px 2px 6px #0001;
-}
-.studies button:focus-visible,
-.studies button:hover {
-  box-shadow: inset 0 -3px var(--ink);
-  text-decoration: none;
-}
-.studies button[aria-pressed="true"]:after {
-  background: #c9a800;
 }
 #play {
   scroll-margin-top: 2vh;
@@ -980,18 +899,6 @@ h1[tabindex]:focus {
   }
 }
 @media (max-width: 760px) {
-  .studies button {
-    padding: 13px 7px;
-    align-content: center;
-    text-align: center;
-    text-wrap: balance;
-    font-size: clamp(13px, 3.6vw, 18px);
-    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
-  }
-  .studies button:after {
-    height: 12px;
-    width: 12px;
-  }
   .orbit text {
     font-size: 13.8px;
     letter-spacing: 0.6px;
@@ -1042,5 +949,173 @@ h1[tabindex]:focus {
 @media (max-width: 760px) {
   .result > div:first-child p {
     margin: 0;
+  }
+}
+#about h2 em {
+  font-size: 80%;
+  margin-top: 0.09em;
+}
+.orbit text {
+  font:
+    500 7.7px "Courier New",
+    monospace;
+  text-transform: none;
+  letter-spacing: 0.04px;
+}
+.orbit line {
+  stroke: #413c35;
+  stroke-width: 0.54;
+  opacity: 0.38;
+}
+.orbit circle {
+  fill: #e8b800;
+  stroke: #312d1b;
+  stroke-width: 0.5;
+}
+.orbit g rect {
+  fill: var(--paper);
+  fill-opacity: 0.92;
+}
+.orbit .lit rect {
+  fill: var(--sun);
+}
+.orbit line.lit {
+  opacity: 1;
+  stroke: #9b7900;
+  stroke-width: 1;
+}
+.orbit g.lit {
+  opacity: 1 !important;
+}
+.ab {
+  margin: 0 auto 0 14px;
+  font-size: 14px;
+  color: #d3d3c9;
+}
+.plates button strong {
+  font-weight: 550;
+  margin-right: 14px;
+  border: 1px solid #aaa;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 1.8em;
+  height: 1.8em;
+}
+.plates .arrow {
+  margin-left: auto;
+}
+.plates button:is(:hover, :focus-visible) strong {
+  color: var(--ink);
+  background: var(--sun);
+  border-color: var(--sun);
+}
+#play .review blockquote {
+  margin: 0.75em 0;
+}
+@media (max-width: 760px) {
+  .orbit text {
+    font-size: 10.6px;
+  }
+  .ab {
+    font-size: 12px;
+  }
+  .review p {
+    font-size: 16px;
+  }
+}
+
+.studies {
+  gap: 0;
+  border-top: 1px solid #17171542;
+  padding: 0;
+}
+.studies button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1vw;
+  min-height: 90px;
+  padding: 1.3vw 0;
+  letter-spacing: -0.033em;
+  font-size: clamp(16px, 1.45vw, 30px);
+  font-weight: 490;
+  color: #545451;
+  position: relative;
+}
+.studies button:hover {
+  text-decoration: none;
+  color: var(--ink);
+}
+.studies button[aria-pressed="true"] {
+  font-weight: 670;
+  color: var(--ink);
+}
+.studies button[aria-pressed="true"]:before {
+  content: "";
+  height: 2px;
+  position: absolute;
+  inset: -1px 0 auto;
+  background: var(--ink);
+}
+.studies svg {
+  width: clamp(43px, 4vw, 78px);
+  height: auto;
+  overflow: visible;
+  flex: none;
+}
+.studies svg > g {
+  transform-origin: center;
+  transition: transform 0.5s ease;
+}
+.studies button:is(:hover, :focus-visible) svg > g {
+  transform: rotate(26deg);
+}
+.studies .core {
+  fill: var(--paper);
+  stroke: currentColor;
+  stroke-width: 1.15;
+}
+.studies [aria-pressed="true"] .core {
+  fill: url(#gold);
+  stroke: none;
+}
+.studies .moon {
+  fill: currentColor;
+}
+.studies [aria-pressed="true"] .moon {
+  fill: url(#silver);
+}
+@media (max-width: 760px) {
+  .studies button {
+    flex-direction: column;
+    font-size: clamp(13px, 3.6vw, 18px);
+    gap: 5px;
+    padding: 12px 3px;
+    justify-content: flex-start;
+    text-wrap: balance;
+    line-height: 1.12;
+  }
+  .studies svg {
+    width: 42px;
+  }
+}
+.orbit .lit text,
+.orbit .lit rect {
+  transform: scale(1.17);
+}
+@media (max-width: 760px) {
+  .intro {
+    padding-top: 5vw;
+  }
+  figure {
+    height: min(82vw, 420px);
+  }
+  .studies button {
+    min-height: 76px;
+    padding: 9px 3px;
+  }
+  .studies svg {
+    width: 37px;
   }
 }

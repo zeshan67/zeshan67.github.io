@@ -213,6 +213,16 @@
     wire.rotation.set(1.22, 0.16, -0.58 + t * 0.8, "ZXY");
     rim.rotation.set(1.03, -0.24, 0.87 + t * 0.7, "ZXY");
   }
+  // Place labels in the sculpture's coordinate system. Rotate the 3D
+  // anchors with it and project to the overlay without rotating the lettering.
+  const base = new T.Group();
+  base.rotation.set(-0.26, 0.2, 0.32, "ZYX");
+  const inverse = base.quaternion.clone().invert();
+  const local = anchors.map(([x, y, z]) =>
+    new T.Vector3(x, y, z).applyQuaternion(inverse),
+  );
+  let pitch = 0,
+    drift = 0;
   function compose(t, yaw) {
     if (t !== previous) {
       assemble(t);
@@ -222,12 +232,16 @@
       a = Math.max(0, 1 - t),
       c = Math.max(0, t - 1);
     sculpture.rotation.set(
-      -0.26 * a - 0.85 * b + 0.82 * c,
-      yaw + tilt + 0.2 * a - 0.1 * b - 0.89 * c,
+      -0.26 * a - 0.85 * b + 0.82 * c + pitch + drift * 0.38,
+      yaw + tilt + 0.2 * a - 0.1 * b - 0.89 * c + drift,
       0.32 * a - 0.61 * b - 0.96 * c,
       "ZYX",
     );
-    rotateTerms((yaw + tilt) * 24 + t * 60);
+    paintMap(
+      local.map((v) =>
+        v.clone().applyQuaternion(sculpture.quaternion).toArray(),
+      ),
+    );
     renderer.render(scene, camera);
   }
   function resize() {
@@ -269,42 +283,88 @@
     }
     frame = requestAnimationFrame(step);
   }
-  let x, hoverFrame;
-  function hover(value) {
+  let x, y, hoverFrame, motionFrame;
+  function settle() {
+    cancelAnimationFrame(motionFrame);
+    if (reduce || window.study !== 1) return;
+    const start = performance.now();
+    function sway(now) {
+      const u = Math.min(1, (now - start) / 3600);
+      drift = 0.5 * Math.sin(u * Math.PI * 2) * Math.sin(u * Math.PI);
+      compose(current, angle);
+      if (u < 1) motionFrame = requestAnimationFrame(sway);
+    }
+    motionFrame = requestAnimationFrame(sway);
+  }
+  function stopMotion() {
+    cancelAnimationFrame(motionFrame);
+    drift = 0;
+  }
+  function mapPointer(e) {
+    const unit = Math.min(canvas.clientWidth, canvas.clientHeight) / 500;
+    lightMap(
+      250 + (e.offsetX - canvas.clientWidth / 2) / unit,
+      250 + (e.offsetY - canvas.clientHeight / 2) / unit,
+    );
+  }
+  function hover(value, vertical = 0) {
     cancelAnimationFrame(hoverFrame);
     function ease() {
       tilt += (value - tilt) * 0.18;
-      if (Math.abs(value - tilt) > 0.001)
+      pitch += (vertical - pitch) * 0.18;
+      if (Math.abs(value - tilt) + Math.abs(vertical - pitch) > 0.001)
         hoverFrame = requestAnimationFrame(ease);
-      else tilt = value;
+      else {
+        tilt = value;
+        pitch = vertical;
+      }
       compose(current, angle);
     }
     hoverFrame = requestAnimationFrame(ease);
   }
-  canvas.onpointerleave = () => hover(0);
+  canvas.onpointerleave = () => {
+    hover(0);
+    lightMap(-500, -500);
+  };
 
   canvas.onpointerdown = (e) => {
+    stopMotion();
+    mapPointer(e);
+    y = e.clientY;
     x = e.clientX;
     canvas.setPointerCapture(e.pointerId);
   };
   canvas.onpointermove = (e) => {
+    mapPointer(e);
     if (!canvas.hasPointerCapture(e.pointerId)) {
       if (
         e.pointerType === "mouse" &&
         !matchMedia("(prefers-reduced-motion:reduce)").matches
       )
-        hover((e.offsetX / canvas.clientWidth - 0.5) * 0.27);
+        hover(
+          (e.offsetX / canvas.clientWidth - 0.5) *
+            (window.study === 1 ? 1.05 : 0.38),
+          (e.offsetY / canvas.clientHeight - 0.5) *
+            (window.study === 1 ? 0.56 : 0.23),
+        );
       return;
     }
     cancelAnimationFrame(frame);
     current = window.study;
     angle += ((e.clientX - x) * 5) / canvas.clientWidth;
+    pitch = Math.max(
+      -0.65,
+      Math.min(0.65, pitch + ((e.clientY - y) * 2) / canvas.clientHeight),
+    );
+    y = e.clientY;
     x = e.clientX;
     compose(current, angle);
   };
   canvas.onkeydown = (e) => {
     if (["ArrowLeft", "ArrowRight", "Home"].includes(e.key)) {
       e.preventDefault();
+      stopMotion();
+      if (e.key === "Home") hover(0);
       cancelAnimationFrame(frame);
       current = window.study;
       angle =
@@ -321,8 +381,17 @@
   show(true);
   resize();
   new ResizeObserver(resize).observe(canvas);
-  reset.onclick = () => turn(window.study, 0);
-  window.addEventListener("study", () => turn(window.study, 0));
+  reset.onclick = () => {
+    stopMotion();
+    hover(0);
+    turn(window.study, 0);
+  };
+  window.addEventListener("study", () => {
+    stopMotion();
+    hover(0);
+    turn(window.study, 0);
+    settle();
+  });
   canvas.onwebglcontextlost = (e) => {
     e.preventDefault();
     show(false);
