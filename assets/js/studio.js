@@ -27,7 +27,6 @@ buttons.forEach(
     (btn.onclick = () => {
       window.study = i;
       vocabulary(i);
-      document.querySelector("#thinking").textContent = questions[i];
       buttons.forEach((b, j) =>
         b.setAttribute("aria-pressed", String(i === j)),
       );
@@ -48,6 +47,15 @@ const questions = [
   "Would you take the same advice from a classmate, an instructor and an AI tool?",
   "What helps learners in a studio evaluate the quality of the design options they generate with AI?",
 ];
+
+// The Updates prompt has its own controls, independent of the sculpture and critique.
+const nextPrompt = document.querySelector("#next-prompt");
+let promptIndex = 0;
+nextPrompt.hidden = false;
+nextPrompt.onclick = () => {
+  promptIndex = (promptIndex + 1) % questions.length;
+  document.querySelector("#thinking").textContent = questions[promptIndex];
+};
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 function logoEye(svg) {
@@ -397,7 +405,7 @@ function gallery(side) {
  </g>`;
   return `<svg viewBox="0 -20 580 396" aria-hidden="true">
  <g stroke-linejoin="round" stroke-linecap="round">
- ${lines}<circle class="sun" cx="290" cy="48" r="28" fill="var(--sun)"/>
+ ${lines}<circle class="sun" cx="${side ? 395 : 92}" cy="${side ? 33 : 66}" r="28" fill="var(--sun)"/>
  ${rear}${walk(334, 205, -1)}${desk}${seated}${screens}
  ${walk(151, 321)}${walk(429, 321, -1)}
  </g></svg>`;
@@ -510,7 +518,6 @@ function finish(last) {
   const match = studied[topic];
   studied.forEach((el, i) => {
     el.open = i === topic;
-    el.classList.toggle("found", found.has(i));
   });
   const count = section.querySelector("#count");
   count.hidden = false;
