@@ -803,7 +803,7 @@ h2 em {
   color: var(--sun);
   text-decoration: none;
 }
-#play svg {
+#play .gallery-model {
   display: block;
   width: 100%;
 }
@@ -868,16 +868,13 @@ h1[tabindex]:focus {
       transform: translateY(9px);
     }
   }
-  .sun,
-  .walker {
+  .sun {
     transition: transform 0.35s ease-out;
   }
   .sun {
     transform: translate(var(--shift, 0px), var(--rise, 0px));
   }
-  .walker {
-    transform: translateX(calc(var(--shift, 0px) * -0.4));
-  }
+
   .plates button:is(:hover, :focus-visible) {
     --rise: -9px;
   }
@@ -901,10 +898,10 @@ h1[tabindex]:focus {
   .plates button span {
     padding: 10px 0;
   }
-  #play svg {
+  #play .gallery-model {
     max-height: 190px;
   }
-  #research .review svg {
+  #research .review .gallery-model {
     max-height: 132px;
   }
   #research .review h2 {
@@ -1094,7 +1091,7 @@ h1 span {
 #questions summary:focus:not(:focus-visible) {
   outline: none;
 }
-.sketch svg {
+.sketch .gallery-model {
   width: 100%;
   max-height: 220px;
   min-width: 0;
@@ -1141,7 +1138,7 @@ h1 span {
     font-size: 16.8px;
     padding: 12px 14px;
   }
-  #questions .sketch svg {
+  #questions .sketch .gallery-model {
     max-height: 160px;
   }
   #questions {
@@ -1167,7 +1164,7 @@ h1 span {
   font-size: clamp(13px, 1.1vw, 18px);
   line-height: 1.25;
 }
-.sketch .outcome svg:not(:only-child) {
+.sketch .outcome .gallery-model:not(:only-child) {
   width: 50%;
 }
 @media (max-width: 760px) {
@@ -1182,7 +1179,7 @@ h1 span {
   #questions .outcome {
     flex-direction: column;
   }
-  #questions .sketch svg:not(:only-child) {
+  #questions .sketch .gallery-model:not(:only-child) {
     width: 100%;
     max-height: 100px;
   }
